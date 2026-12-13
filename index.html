@@ -12,18 +12,18 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    /* --- TEMA SİSTEMİ (AÇIK, KOYU, GECE MAVİSİ, SAF SİYAH) --- */
+    /* --- TEMA SİSTEMİ --- */
     :root, [data-theme="dark"] {
       --bg: #111318;
       --stage: #0b0d11;
-      --surface: #191d26;
-      --surface2: #222834;
+      --surface: #181c24;
+      --surface2: #222733;
       --surface-hover: #2b3242;
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --tile-bg: #161a22;
+      --tile-bg: #151921;
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.16);
       --green: #1db954;
@@ -108,75 +108,34 @@
     input, select { font-family: inherit; outline: none; }
     svg { display: block; flex-shrink: 0; }
 
-    /* SCROLLBAR */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
 
-    /* --- GİRİŞ EKRANI (LOBBY) --- */
-    #lobbyView {
-      height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; position: relative;
-    }
-    .lobby-top-actions {
-      position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 10;
-    }
-    .lobby-card {
-      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
-    .brand img { width: 44px; height: 44px; border-radius: 12px; }
-    .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
-    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    /* ORTAK BUTON & GİRDİLER */
     .field-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; margin-bottom: 6px; display: block; }
     .text-input {
       width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text);
-      padding: 11px 13px; border-radius: 12px; font-size: 14px; margin-bottom: 14px; transition: border-color 0.15s;
+      padding: 11px 13px; border-radius: 11px; font-size: 14px; transition: border-color 0.15s;
     }
     .text-input:focus { border-color: var(--accent); }
     .btn-primary {
-      width: 100%; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: #fff;
-      font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 11px; background: var(--accent); color: #fff;
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-primary:hover { filter: brightness(1.08); }
     .btn-green { background: var(--green); color: #fff; }
     .btn-secondary {
-      width: 100%; padding: 10px 14px; border-radius: 12px; background: var(--surface2);
+      padding: 10px 14px; border-radius: 11px; background: var(--surface2);
       border: 1px solid var(--border); color: var(--text); font-size: 13px; font-weight: 600;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     }
-    .btn-secondary:hover { background: var(--surface-hover); }
-    .join-row { display: flex; gap: 8px; }
-    .join-row .text-input { margin-bottom: 0; letter-spacing: 2px; text-align: center; font-weight: 700; }
-    .join-row button { width: 104px; flex-shrink: 0; }
-    .divider { height: 1px; background: var(--border); margin: 18px 0; }
-    .install-banner {
-      display: none; background: var(--green-soft); border: 1px solid rgba(29,185,84,0.3);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; align-items: center; justify-content: space-between; gap: 10px;
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-danger-soft {
+      padding: 10px 14px; border-radius: 11px; background: var(--red-soft); border: 1px solid rgba(239,68,68,0.35);
+      color: var(--red); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     }
-    .install-banner span { font-size: 12px; font-weight: 600; color: var(--text); }
-    .install-banner button { background: var(--green); color: #fff; font-weight: 700; padding: 7px 12px; border-radius: 9px; font-size: 12px; white-space: nowrap; }
-    .quick-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .toggle-chip {
-      padding: 10px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--border);
-      color: var(--muted); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px;
-    }
-    .toggle-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-
-    /* --- ODA EKRANI (GOOGLE MEET / TEAMS DÜZENİ) --- */
-    #roomView { display: none; height: 100%; width: 100%; flex-direction: column; position: relative; }
-
-    .top-bar {
-      height: 50px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 20;
-    }
-    .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
-    .app-chip {
-      display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: var(--text); padding-right: 4px;
-    }
-    .app-chip img { width: 22px; height: 22px; border-radius: 6px; }
-    @media (max-width: 600px) { .app-chip span { display: none; } }
-
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
     .pill {
       height: 32px; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px;
       padding: 0 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--text);
@@ -188,6 +147,190 @@
     }
     .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
 
+    /* ============================================================
+       1. HESAP GİRİŞ / KAYIT EKRANI
+    ============================================================ */
+    #authView {
+      height: 100%; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; position: relative;
+    }
+    .auth-top-bar { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 10; }
+    .auth-card {
+      width: 100%; max-width: 410px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand img { width: 42px; height: 42px; border-radius: 11px; }
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .pending-invite-banner {
+      display: none; background: var(--accent-soft); border: 1px solid rgba(59,130,246,0.35);
+      color: var(--text); border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600;
+      margin-bottom: 16px; line-height: 1.45;
+    }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface2);
+      border: 1px solid var(--border); padding: 3px; border-radius: 11px; margin-bottom: 18px;
+    }
+    .auth-tabs button {
+      padding: 8px; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+    }
+    .auth-tabs button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.14); }
+    .auth-field { margin-bottom: 13px; }
+    .auth-error {
+      display: none; background: var(--red-soft); border: 1px solid rgba(239,68,68,0.35); color: var(--red);
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
+    }
+
+    /* ============================================================
+       2. HESAP ÇALIŞMA PANELİ (TEAMS / MEET HUB)
+    ============================================================ */
+    #dashboardView { display: none; height: 100%; width: 100%; flex-direction: row; background: var(--bg); }
+
+    .dash-rail {
+      width: 236px; background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0; padding: 14px 12px;
+    }
+    .rail-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .rail-brand img { width: 32px; height: 32px; border-radius: 9px; }
+    .rail-brand strong { font-size: 15px; font-weight: 700; display: block; }
+    .rail-brand small { font-size: 11px; color: var(--muted); display: block; }
+
+    .rail-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .rail-btn {
+      width: 100%; height: 42px; padding: 0 12px; border-radius: 10px; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 11px; text-align: left;
+    }
+    .rail-btn:hover { background: var(--surface2); color: var(--text); }
+    .rail-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    .rail-user {
+      padding: 10px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; margin-top: 10px;
+    }
+    .user-avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
+      font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .rail-user-meta { flex: 1; min-width: 0; }
+    .rail-user-meta strong { font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rail-user-meta small { font-size: 11px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .dash-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .dash-header {
+      height: 56px; padding: 0 22px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .dash-header h2 { font-size: 16px; font-weight: 700; }
+    .dash-content { flex: 1; overflow-y: auto; padding: 22px; }
+    .dash-section { display: none; max-width: 960px; margin: 0 auto; }
+    .dash-section.active { display: block; }
+    .dash-section.full-height.active { display: flex; flex-direction: column; height: 100%; max-width: 1080px; }
+
+    /* TOPLANTILAR HUB KARTLARI */
+    .meet-hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .card p.sub { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .join-input-group { display: flex; gap: 8px; }
+    .join-input-group input { flex: 1; min-width: 0; }
+
+    .quick-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .toggle-chip {
+      padding: 9px 10px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .toggle-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .invite-preview-box {
+      display: none; margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: var(--green-soft); border: 1px solid rgba(29,185,84,0.35);
+    }
+    .invite-preview-box.active { display: block; }
+    .invite-link-text {
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, monospace; word-break: break-all;
+      background: var(--surface); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px;
+      margin: 8px 0; color: var(--text);
+    }
+
+    .recent-room-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 11px; background: var(--surface2); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .recent-room-row strong { font-size: 13px; display: block; }
+    .recent-room-row small { font-size: 11px; color: var(--muted); }
+
+    .install-banner {
+      display: none; background: var(--green-soft); border: 1px solid rgba(29,185,84,0.32);
+      border-radius: 13px; padding: 11px 14px; margin-bottom: 16px; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .install-banner span { font-size: 12px; font-weight: 600; }
+
+    /* TEAMS STİLİ ANA SOHBET MERKEZİ */
+    .hub-chat-shell {
+      flex: 1; min-height: 420px; display: grid; grid-template-columns: 240px 1fr;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    }
+    .hub-chat-sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px; background: var(--surface); }
+    .hub-dm-form { display: flex; gap: 6px; margin-bottom: 10px; }
+    .hub-dm-form input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 12px; }
+    .hub-channel-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .hub-channel-btn {
+      width: 100%; padding: 9px 10px; border-radius: 10px; background: transparent; color: var(--text);
+      text-align: left; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600;
+    }
+    .hub-channel-btn:hover { background: var(--surface2); }
+    .hub-channel-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .hub-chat-pane { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+    .hub-chat-top {
+      height: 52px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+    .hub-chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .hub-chat-inputbar {
+      padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0;
+    }
+    .invite-chat-card {
+      margin-top: 6px; padding: 9px 11px; border-radius: 10px; background: var(--surface);
+      border: 1px solid var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    /* MOBİL ALT NAVİGASYON (DASHBOARD) */
+    @media (max-width: 820px) {
+      #dashboardView { flex-direction: column; }
+      .dash-rail {
+        order: 2; width: 100%; height: 60px; flex-direction: row; padding: 4px 8px;
+        border-right: none; border-top: 1px solid var(--border);
+      }
+      .rail-brand, .rail-user { display: none; }
+      .rail-nav { flex-direction: row; justify-content: space-around; align-items: center; }
+      .rail-btn { flex-direction: column; justify-content: center; gap: 3px; height: 48px; padding: 4px; font-size: 10px; }
+      .dash-main { order: 1; }
+      .dash-content { padding: 14px; }
+      .meet-hero-grid { grid-template-columns: 1fr; }
+      .hub-chat-shell { grid-template-columns: 1fr; }
+      .hub-chat-sidebar { border-right: none; border-bottom: 1px solid var(--border); max-height: 155px; }
+    }
+
+    /* ============================================================
+       3. TOPLANTI ODASI EKRANI (GOOGLE MEET / TEAMS)
+    ============================================================ */
+    #roomView { display: none; height: 100%; width: 100%; flex-direction: column; position: relative; }
+
+    .top-bar {
+      height: 50px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 20;
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .app-chip { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; color: var(--text); padding-right: 4px; }
+    .app-chip img { width: 22px; height: 22px; border-radius: 6px; }
+    @media (max-width: 660px) { .app-chip span, .hide-sm { display: none; } }
+
     .mini-timer {
       height: 32px; background: var(--green-soft); border: 1px solid rgba(29,185,84,0.35); color: var(--green);
       border-radius: 9px; padding: 0 10px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
@@ -196,7 +339,6 @@
     .mini-timer.break-mode { background: var(--amber-soft); border-color: rgba(245,158,11,0.4); color: var(--amber); }
     .mini-timer .mode-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.85; padding: 2px 5px; border-radius: 5px; background: rgba(127,127,127,0.16); }
 
-    /* ANA ÇALIŞMA ALANI */
     .main-workspace { flex: 1; display: flex; min-height: 0; position: relative; overflow: hidden; background: var(--stage); }
     .stage-area { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
 
@@ -207,12 +349,12 @@
     }
     #videoGrid.has-spotlight { display: flex; flex-direction: column; }
     .spotlight-slot { flex: 1; min-height: 0; display: flex; }
-    .strip-slot { height: 118px; display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; }
-    .strip-slot .video-tile { width: 175px; flex-shrink: 0; height: 100%; min-height: 0; }
+    .strip-slot { height: 116px; display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; }
+    .strip-slot .video-tile { width: 170px; flex-shrink: 0; height: 100%; min-height: 0; }
 
     .video-tile {
       position: relative; background: var(--tile-bg); border: 1px solid var(--border); border-radius: 14px;
-      overflow: hidden; width: 100%; height: 100%; min-height: 150px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      overflow: hidden; width: 100%; height: 100%; min-height: 145px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
     .video-tile:hover { border-color: var(--border-strong); }
     .video-tile.pinned { border: 1.5px solid var(--accent); }
@@ -225,82 +367,89 @@
     }
     .video-tile.cam-off .tile-avatar { display: flex; }
     .avatar-circle {
-      width: 60px; height: 60px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+      width: 58px; height: 58px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
       border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center;
       font-size: 22px; font-weight: 700; margin-bottom: 8px;
     }
     .tile-badge {
-      position: absolute; left: 10px; bottom: 10px; background: rgba(15, 23, 42, 0.76); backdrop-filter: blur(8px);
+      position: absolute; left: 10px; bottom: 10px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px);
       color: #f8fafc; padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 600;
       display: flex; align-items: center; gap: 6px; max-width: calc(100% - 20px);
     }
     .tile-pin-hint {
       position: absolute; top: 10px; right: 10px; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px);
       color: #e2e8f0; padding: 3px 8px; border-radius: 7px; font-size: 10px; font-weight: 600;
-      display: flex; align-items: center; gap: 4px; opacity: 0.85;
     }
 
-    /* CANLI PDF & SORU TAHTASI */
-    #boardWorkspace {
+    /* ============================================================
+       YÜKSEK KALİTELİ PDF & FOTOĞRAF SUNUCU (YAZMA/ÇİZME YOK)
+    ============================================================ */
+    #viewerWorkspace {
       display: none; flex-direction: column; flex: 1; min-height: 0;
       background: var(--surface); border: 1px solid var(--accent); border-radius: 14px; overflow: hidden;
     }
-    #boardWorkspace.active { display: flex; }
-    .board-toolbar {
+    #viewerWorkspace.active { display: flex; }
+    .viewer-toolbar {
       display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 6px; padding: 7px 10px;
       background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
     .tb-btn {
-      height: 30px; padding: 0 9px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border);
+      height: 30px; padding: 0 10px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border);
       color: var(--text); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
     }
     .tb-btn:hover { background: var(--surface-hover); }
-    .tb-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     .tb-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .tb-btn.danger { background: var(--red-soft); border-color: rgba(239,68,68,0.4); color: var(--red); }
     .tb-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; margin: 0 2px; }
-    .color-dot {
-      width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); padding: 0; flex-shrink: 0;
+    .page-nav-pill {
+      display: inline-flex; align-items: center; gap: 4px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 0 4px; height: 30px; font-size: 12px; font-weight: 700; flex-shrink: 0;
     }
-    .color-dot.active { border-color: var(--accent); transform: scale(1.15); }
-    .board-canvas-wrap {
+    .viewer-stage {
       flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-      background: var(--stage); padding: 6px; overflow: hidden;
+      background: #07090e; position: relative; overflow: hidden; touch-action: none; user-select: none;
     }
-    #boardCanvas {
+    #viewerCanvas {
       max-width: 100%; max-height: 100%; width: auto; height: auto; aspect-ratio: 16 / 9;
-      background: #ffffff; border-radius: 8px; box-shadow: var(--shadow); touch-action: none; cursor: crosshair;
+      display: block; background: #0c1018; border-radius: 6px;
     }
-    .pdf-nav {
-      display: none; align-items: center; gap: 4px; background: var(--surface2);
-      border: 1px solid var(--border); border-radius: 8px; padding: 0 4px; height: 30px; font-size: 11px; font-weight: 700; flex-shrink: 0;
+    .viewer-nav-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 52px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255,255,255,0.14); color: #fff;
+      display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px);
     }
-    .pdf-nav.active { display: inline-flex; }
+    .viewer-nav-arrow:hover { background: rgba(37, 99, 235, 0.85); }
+    .viewer-nav-arrow.left { left: 10px; }
+    .viewer-nav-arrow.right { right: 10px; }
+    .viewer-empty-cta {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; text-align: center; padding: 20px; color: #cbd5e1;
+    }
+    .viewer-empty-cta.hidden { display: none; }
+    .viewer-swipe-hint {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.75); color: #cbd5e1; font-size: 11px; font-weight: 600;
+      padding: 4px 11px; border-radius: 99px; pointer-events: none; white-space: nowrap;
+    }
 
-    /* --- YAN PANEL (MEET / TEAMS ÇEKMECESİ) --- */
+    /* YAN PANEL */
     #sidePanel {
       width: 360px; max-width: 94vw; background: var(--surface); border-left: 1px solid var(--border);
       display: flex; flex-direction: column; flex-shrink: 0; z-index: 30;
     }
     #sidePanel.hidden { display: none; }
-    @media (max-width: 860px) {
-      #sidePanel { position: absolute; right: 0; top: 0; bottom: 0; box-shadow: var(--shadow); }
-    }
+    @media (max-width: 860px) { #sidePanel { position: absolute; right: 0; top: 0; bottom: 0; box-shadow: var(--shadow); } }
     .panel-header {
       height: 48px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
-    .panel-header h2 { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .panel-header h2 { font-size: 14px; font-weight: 700; }
     .panel-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; min-height: 0; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .tab-pane.flex-pane.active { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
-    /* KARTLAR */
-    .box {
-      background: var(--surface2); border: 1px solid var(--border); border-radius: 13px;
-      padding: 13px; margin-bottom: 10px;
-    }
+    .box { background: var(--surface2); border: 1px solid var(--border); border-radius: 13px; padding: 13px; margin-bottom: 10px; }
     .box-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
     /* SAYAÇ */
@@ -308,15 +457,15 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface2); border: 1px solid var(--border);
       padding: 3px; border-radius: 11px; margin-bottom: 12px;
     }
-    .mode-switch button { padding: 8px; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .mode-switch button { padding: 8px; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; }
     .mode-switch button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
     .timer-display { text-align: center; padding: 10px 0 6px; }
     .timer-phase { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--green); }
     .timer-phase.break { color: var(--amber); }
-    .timer-clock { font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; letter-spacing: 1px; }
+    .timer-clock { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0; letter-spacing: 1px; }
     .timer-round { font-size: 12px; color: var(--muted); }
     .timer-actions { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
-    .timer-actions button { padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .timer-actions button { padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 12px; }
     .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .preset-btn { padding: 7px 4px; border-radius: 9px; background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; border: 1px solid var(--border); }
     .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -324,14 +473,14 @@
     .custom-time-row input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px; border-radius: 9px; text-align: center; font-weight: 600; font-size: 13px; }
 
     /* RAPOR */
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
-    .stat-val { font-size: 16px; font-weight: 800; color: var(--accent); }
-    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 3px; font-weight: 600; }
-    .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 110px; padding-top: 16px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
+    .stat-val { font-size: 17px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 115px; padding-top: 16px; }
     .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
     .chart-min { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
-    .chart-bar { width: 100%; max-width: 24px; background: var(--accent); border-radius: 5px 5px 2px 2px; min-height: 4px; opacity: 0.7; }
+    .chart-bar { width: 100%; max-width: 28px; background: var(--accent); border-radius: 5px 5px 2px 2px; min-height: 4px; opacity: 0.72; }
     .chart-bar.today { background: var(--green); opacity: 1; }
     .chart-day { font-size: 10px; color: var(--muted); margin-top: 5px; font-weight: 600; }
     .log-item {
@@ -348,10 +497,9 @@
     .chat-text a { color: var(--accent); text-decoration: underline; }
     .chat-form { display: flex; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); flex-shrink: 0; }
     .chat-form input { flex: 1; background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 13px; }
-    .chat-form input:focus { border-color: var(--accent); }
     .chat-form button { background: var(--accent); color: #fff; padding: 0 14px; border-radius: 10px; font-weight: 600; font-size: 12px; }
 
-    /* SADELEŞTİRİLMİŞ GÖMÜLÜ SPOTIFY */
+    /* SADE GÖMÜLÜ SPOTIFY */
     .sp-top-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; flex-shrink: 0; position: relative; }
     .sp-search-form { display: flex; gap: 6px; }
     .sp-search-form input {
@@ -359,10 +507,7 @@
       padding: 8px 11px; border-radius: 10px; font-size: 12px;
     }
     .sp-search-form input:focus { border-color: var(--green); }
-    .sp-search-form button {
-      background: var(--green); color: #fff; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 12px;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
+    .sp-search-form button { background: var(--green); color: #fff; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
     .sp-select-row { display: flex; gap: 6px; align-items: center; }
     .sp-select-row select {
       flex: 1; min-width: 0; height: 34px; background: var(--surface2); border: 1px solid var(--border); color: var(--text);
@@ -371,10 +516,8 @@
     .sp-auth-pill {
       height: 34px; padding: 0 10px; border-radius: 10px; background: var(--green-soft); color: var(--green);
       border: 1px solid rgba(29,185,84,0.35); font-size: 11px; font-weight: 700; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 5px;
     }
     .sp-auth-pill.connected { background: var(--surface2); color: var(--muted); border-color: var(--border); }
-
     #spSearchDropdown {
       display: none; position: absolute; top: 40px; left: 0; right: 0; z-index: 40;
       background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;
@@ -382,26 +525,19 @@
     }
     #spSearchDropdown.active { display: block; }
     .sp-res-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
-    .sp-res-item {
-      width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px; border-radius: 9px;
-      background: transparent; color: var(--text); text-align: left;
-    }
+    .sp-res-item { width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px; border-radius: 9px; background: transparent; color: var(--text); text-align: left; }
     .sp-res-item:hover { background: var(--surface2); }
     .sp-res-item img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
     .sp-res-meta { flex: 1; min-width: 0; }
     .sp-res-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sp-res-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sp-res-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--surface2); color: var(--muted); }
-
-    .sp-embed-wrap {
-      flex: 1; min-height: 360px; border-radius: 14px; overflow: hidden;
-      border: 1px solid var(--border); background: var(--surface2); display: flex;
-    }
+    .sp-embed-wrap { flex: 1; min-height: 360px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--surface2); display: flex; }
     .sp-embed-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
 
-    /* --- ALT KONTROL ÇUBUĞU (GOOGLE MEET / TEAMS STİLİ) --- */
+    /* ALT KONTROL ÇUBUĞU */
     .bottom-bar {
-      height: 64px; padding: 0 14px; background: var(--surface); border-top: 1px solid var(--border);
+      height: 62px; padding: 0 14px; background: var(--surface); border-top: 1px solid var(--border);
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; flex-shrink: 0; z-index: 20;
     }
     .bar-left { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -418,7 +554,6 @@
     .ctrl-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     .ctrl-btn.green-on { background: var(--green-soft); border-color: var(--green); color: var(--green); }
     .ctrl-btn.danger { background: var(--red); border-color: var(--red); color: #fff; padding: 0 18px; }
-    .ctrl-btn.danger:hover { filter: brightness(1.08); }
 
     .util-btn {
       width: 38px; height: 38px; border-radius: 10px; background: transparent; border: 1px solid transparent;
@@ -432,15 +567,12 @@
       border-radius: 99px; background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
       display: none; align-items: center; justify-content: center;
     }
-    @media (max-width: 820px) {
-      .bottom-bar { grid-template-columns: 1fr; padding: 0 8px; }
-      .bar-left { display: none; }
-      .bar-center { gap: 6px; }
-      .bar-right { display: none; }
-    }
     .mobile-util-sep { display: none; width: 1px; height: 24px; background: var(--border); margin: 0 2px; }
     .mobile-only-util { display: none; }
     @media (max-width: 820px) {
+      .bottom-bar { grid-template-columns: 1fr; padding: 0 8px; }
+      .bar-left, .bar-right { display: none; }
+      .bar-center { gap: 5px; }
       .mobile-util-sep { display: block; }
       .mobile-only-util { display: inline-flex; }
       .ctrl-lbl { display: none; }
@@ -448,7 +580,7 @@
       .ctrl-btn.danger { padding: 0 12px; }
     }
 
-    /* --- MODALLAR (PAYLAŞIM + AYARLAR & TEMA) --- */
+    /* MODALLAR & AYARLAR */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 200;
       background: rgba(0,0,0,0.58); backdrop-filter: blur(4px);
@@ -475,7 +607,6 @@
     .share-opt-btn strong { display: block; font-size: 13px; }
     .share-opt-btn small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    /* TEMA SEÇİCİ KARTLARI */
     .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .theme-opt {
       padding: 10px; border-radius: 11px; background: var(--surface2); border: 1.5px solid var(--border);
@@ -491,9 +622,8 @@
     .mixer-row span { font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--muted); }
     .mixer-row input[type="range"] { width: 100%; accent-color: var(--accent); }
 
-    /* BİLDİRİM TOAST */
     #toastBox {
-      position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 999;
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 999;
       background: var(--surface); border: 1px solid var(--accent); color: var(--text); padding: 9px 16px;
       border-radius: 11px; font-size: 12px; font-weight: 600; box-shadow: var(--shadow);
       display: none; text-align: center; max-width: 90vw;
@@ -509,12 +639,12 @@
 <div id="shareModal" class="modal-backdrop">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>Ekran veya Tahta Paylaş</h3>
+      <h3>Ekran veya Doküman Paylaş</h3>
       <button class="icon-btn" id="closeShareModalBtn" type="button" aria-label="Kapat">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.45;">Paylaşım sırasında kameran kapanmaz; katılımcılar hem kameranı hem paylaşımını aynı anda görür.</p>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.45;">Paylaşım sırasında kameran açık kalmaya devam eder; katılımcılar hem seni hem sunumunu aynı anda görür.</p>
 
     <button id="optNativeScreenBtn" class="share-opt-btn" type="button">
       <div class="share-opt-icon">
@@ -526,19 +656,29 @@
       </div>
     </button>
 
-    <button id="optBoardShareBtn" class="share-opt-btn" type="button">
+    <button id="optPdfShareBtn" class="share-opt-btn" type="button">
       <div class="share-opt-icon" style="background:var(--green-soft);color:var(--green);">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       </div>
       <div>
-        <strong>Canlı PDF & Soru Tahtası</strong>
-        <small>Tüm cihazlar • PDF veya soru fotoğrafı açıp canlı çözüm yap</small>
+        <strong>HD PDF Sunumu Paylaş</strong>
+        <small>Tablet ve PC • Kaydırarak sayfa değiştirme, yakınlaştırma ve canlı HD yayın</small>
+      </div>
+    </button>
+
+    <button id="optPhotoShareBtn" class="share-opt-btn" type="button">
+      <div class="share-opt-icon" style="background:var(--amber-soft);color:var(--amber);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </div>
+      <div>
+        <strong>Fotoğraf / Soru Galerisi Paylaş</strong>
+        <small>Tek veya birden fazla görsel seç, kaydırarak odadakilere canlı göster</small>
       </div>
     </button>
   </div>
 </div>
 
-<!-- AYARLAR, TEMA VE SES MİKSERİ MODALI -->
+<!-- ODA İÇİ AYARLAR MODALI -->
 <div id="settingsModal" class="modal-backdrop">
   <div class="modal-card">
     <div class="modal-head">
@@ -550,18 +690,10 @@
 
     <div class="box-title">Tema Seçimi</div>
     <div class="theme-grid">
-      <button class="theme-opt" data-set-theme="light" type="button">
-        <span class="theme-swatch" style="background:#ffffff;"></span> Beyaz Tema
-      </button>
-      <button class="theme-opt" data-set-theme="dark" type="button">
-        <span class="theme-swatch" style="background:#191d26;"></span> Koyu Tema
-      </button>
-      <button class="theme-opt" data-set-theme="midnight" type="button">
-        <span class="theme-swatch" style="background:#0f172a;"></span> Gece Mavisi
-      </button>
-      <button class="theme-opt" data-set-theme="amoled" type="button">
-        <span class="theme-swatch" style="background:#000000;"></span> Saf Siyah
-      </button>
+      <button class="theme-opt" data-set-theme="light" type="button"><span class="theme-swatch" style="background:#ffffff;"></span> Beyaz Tema</button>
+      <button class="theme-opt" data-set-theme="dark" type="button"><span class="theme-swatch" style="background:#181c24;"></span> Koyu Tema</button>
+      <button class="theme-opt" data-set-theme="midnight" type="button"><span class="theme-swatch" style="background:#0f172a;"></span> Gece Mavisi</button>
+      <button class="theme-opt" data-set-theme="amoled" type="button"><span class="theme-swatch" style="background:#000000;"></span> Saf Siyah</button>
     </div>
 
     <div class="box" style="margin-bottom:0;">
@@ -571,7 +703,7 @@
           Akıllı Bluetooth Müzik Modu
           <small>Mikrofonu kapattığında kulaklık yüksek kaliteli müzik moduna döner</small>
         </label>
-        <input id="btSafeToggle" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+        <input id="btSafeToggleRoom" class="btSafeSync" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--accent);" />
       </div>
       <div class="divider" style="margin:10px 0;"></div>
       <div class="box-title" style="margin-bottom:6px;">Katılımcı Ses Mikseri</div>
@@ -580,69 +712,303 @@
   </div>
 </div>
 
-<!-- GİRİŞ EKRANI -->
-<div id="lobbyView">
-  <div class="lobby-top-actions">
-    <button id="lobbyThemeCycleBtn" class="pill clickable" type="button" title="Tema Değiştir">
+<!-- ============================================================
+     1. HESAP GİRİŞ & KAYIT EKRANI
+============================================================ -->
+<section id="authView">
+  <div class="auth-top-bar">
+    <button id="authThemeBtn" class="pill clickable" type="button">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      <span id="lobbyThemeLabel">Koyu Tema</span>
+      <span class="themeLabelSync">Koyu Tema</span>
     </button>
   </div>
 
-  <div class="lobby-card">
+  <div class="auth-card">
     <div class="brand">
       <img src="icon.svg" alt="Logo" />
       <div>
         <h1>MuzikSohbet Study</h1>
-        <p>Çalışma Odası • Sayaç • Tahta • Spotify</p>
+        <p>Çalışma Odaları • Sohbet • HD Sunum • Spotify</p>
       </div>
     </div>
 
-    <div id="installBanner" class="install-banner">
-      <span>Uygulama olarak ana ekrana kur</span>
-      <button id="installBtn" type="button">Yükle</button>
+    <div id="pendingInviteBanner" class="pending-invite-banner"></div>
+
+    <div class="auth-tabs">
+      <button id="tabLoginModeBtn" class="active" type="button">Giriş Yap</button>
+      <button id="tabRegisterModeBtn" type="button">Hesap Oluştur</button>
     </div>
 
-    <label class="field-label">Görünen Adın</label>
-    <input id="nameInput" class="text-input" type="text" placeholder="Adını yaz..." maxlength="24" />
+    <div id="authErrorBox" class="auth-error"></div>
 
-    <div class="quick-options">
-      <button id="preMicBtn" class="toggle-chip" type="button">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>Mikrofon Kapalı</span>
+    <form id="authForm">
+      <div id="displayNameWrap" class="auth-field" style="display:none;">
+        <label class="field-label">Ad Soyad (Görünecek İsim)</label>
+        <input id="authDisplayName" class="text-input" type="text" placeholder="Örn: Utku Eryılmaz" maxlength="28" />
+      </div>
+
+      <div class="auth-field">
+        <label class="field-label">Kullanıcı Adı</label>
+        <input id="authUsername" class="text-input" type="text" placeholder="Örn: utku" autocomplete="username" maxlength="24" required />
+      </div>
+
+      <div class="auth-field">
+        <label class="field-label">Şifre</label>
+        <input id="authPassword" class="text-input" type="password" placeholder="En az 4 karakter" autocomplete="current-password" required />
+      </div>
+
+      <button id="authSubmitBtn" class="btn-primary" style="width:100%;margin-top:4px;" type="submit">Giriş Yap</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================================================
+     2. HESAP ÇALIŞMA PANELİ (TEAMS / MEET HUB)
+============================================================ -->
+<section id="dashboardView">
+  <nav class="dash-rail">
+    <div class="rail-brand">
+      <img src="icon.svg" alt="" />
+      <div>
+        <strong>MuzikSohbet</strong>
+        <small>Study Workspace</small>
+      </div>
+    </div>
+
+    <div class="rail-nav">
+      <button class="rail-btn active" data-dash="dashMeet" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+        <span>Toplantılar</span>
       </button>
-      <button id="preCamBtn" class="toggle-chip active" type="button">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-        <span>Kamera Açık</span>
+      <button class="rail-btn" data-dash="dashChat" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Sohbet</span>
+      </button>
+      <button class="rail-btn" data-dash="dashReport" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        <span>Raporlar</span>
+      </button>
+      <button class="rail-btn" data-dash="dashSettings" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        <span>Ayarlar</span>
       </button>
     </div>
 
-    <button id="createRoomBtn" class="btn-primary" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-      Yeni Çalışma Odası Oluştur
-    </button>
+    <div class="rail-user">
+      <div id="railAvatar" class="user-avatar">U</div>
+      <div class="rail-user-meta">
+        <strong id="railDisplayName">Kullanıcı</strong>
+        <small id="railUsername">@kullanici</small>
+      </div>
+    </div>
+  </nav>
 
-    <div class="divider"></div>
+  <div class="dash-main">
+    <header class="dash-header">
+      <h2 id="dashPageTitle">Toplantılar</h2>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="dashThemeCycleBtn" class="pill clickable" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2"/></svg>
+          <span class="themeLabelSync">Koyu Tema</span>
+        </button>
+      </div>
+    </header>
 
-    <label class="field-label">Oda Kodu İle Katıl</label>
-    <div class="join-row">
-      <input id="roomCodeInput" class="text-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
-      <button id="joinRoomBtn" class="btn-primary btn-green" type="button">Katıl</button>
+    <div class="dash-content">
+      <!-- BÖLÜM 1: TOPLANTILAR -->
+      <div id="dashMeet" class="dash-section active">
+        <div id="installBanner" class="install-banner">
+          <span>MuzikSohbet'i cihazına uygulama gibi kur (tam ekran)</span>
+          <button id="installBtn" class="btn-primary btn-green" style="padding:7px 13px;font-size:12px;" type="button">Uygulamayı Yükle</button>
+        </div>
+
+        <div class="meet-hero-grid">
+          <div class="card">
+            <h3>Yeni Çalışma Toplantısı</h3>
+            <p class="sub">Anında görüntülü oda başlat veya arkadaşlarına tek tıkla katılabilecekleri davet bağlantısı oluştur.</p>
+
+            <div class="action-row">
+              <button id="dashCreateRoomBtn" class="btn-primary" style="flex:1;" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                Anında Toplantı Başlat
+              </button>
+              <button id="dashCreateLinkBtn" class="btn-secondary" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Davet Linki Oluştur
+              </button>
+            </div>
+
+            <div id="createdLinkBox" class="invite-preview-box">
+              <div style="font-size:12px;font-weight:700;color:var(--green);">Davet bağlantısı hazır (Oda: <span id="createdLinkCode"></span>)</div>
+              <div id="createdLinkUrl" class="invite-link-text"></div>
+              <div style="display:flex;gap:8px;">
+                <button id="copyCreatedLinkBtn" class="btn-primary btn-green" style="padding:8px 12px;font-size:12px;" type="button">Bağlantıyı Kopyala</button>
+                <button id="enterCreatedLinkBtn" class="btn-secondary" style="padding:8px 12px;font-size:12px;" type="button">Bu Odaya Gir</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="field-label">Kod veya Toplantı Bağlantısı İle Katıl</label>
+            <div class="join-input-group">
+              <input id="dashJoinInput" class="text-input" type="text" placeholder="6 haneli kod veya davet linki yapıştır..." />
+              <button id="dashJoinBtn" class="btn-primary btn-green" type="button">Katıl</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Giriş Tercihleri & Özet</h3>
+            <p class="sub">Toplantıya girerken kamera ve mikrofon varsayılanlarını buradan seçebilirsin.</p>
+
+            <div class="quick-options" style="margin-top:0;margin-bottom:16px;">
+              <button id="preMicBtn" class="toggle-chip" type="button"></button>
+              <button id="preCamBtn" class="toggle-chip active" type="button"></button>
+            </div>
+
+            <div class="stat-grid" style="margin-bottom:0;">
+              <div class="stat-card">
+                <div id="miniStatToday" class="stat-val">0 dk</div>
+                <div class="stat-lbl">Bugün</div>
+              </div>
+              <div class="stat-card">
+                <div id="miniStatBlocks" class="stat-val" style="color:var(--green);">0</div>
+                <div class="stat-lbl">Blok</div>
+              </div>
+              <div class="stat-card">
+                <div id="miniStatWeek" class="stat-val" style="color:var(--amber);">0 dk</div>
+                <div class="stat-lbl">7 Gün</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="box-title" style="margin-bottom:12px;">
+            <span>Son Toplantıların</span>
+            <button id="clearRecentRoomsBtn" style="background:transparent;color:var(--muted);font-size:11px;font-weight:600;" type="button">Listeyi Temizle</button>
+          </div>
+          <div id="recentRoomsList"></div>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 2: SOHBET (TEAMS STİLİ) -->
+      <div id="dashChat" class="dash-section full-height">
+        <div class="hub-chat-shell">
+          <div class="hub-chat-sidebar">
+            <form id="startDmForm" class="hub-dm-form">
+              <input id="dmUsernameInput" class="text-input" type="text" placeholder="Kullanıcı adı ile sohbet..." autocomplete="off" />
+              <button class="btn-primary" style="padding:0 11px;" type="submit">+</button>
+            </form>
+            <div id="hubChannelList" class="hub-channel-list"></div>
+          </div>
+
+          <div class="hub-chat-pane">
+            <div class="hub-chat-top">
+              <div>
+                <strong id="hubChatTitle" style="font-size:14px;">Genel Çalışma Sohbeti</strong>
+                <small id="hubChatSub" style="display:block;font-size:11px;color:var(--muted);">Tüm hesaplara açık çalışma kanalı</small>
+              </div>
+              <button id="hubSendInviteBtn" class="btn-secondary" style="padding:7px 11px;font-size:12px;" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+                Toplantı Daveti At
+              </button>
+            </div>
+            <div id="hubChatMessages" class="hub-chat-messages"></div>
+            <form id="hubChatForm" class="hub-chat-inputbar">
+              <input id="hubChatInput" class="text-input" style="margin:0;" type="text" placeholder="Mesaj veya link yaz..." autocomplete="off" />
+              <button class="btn-primary" type="submit">Gönder</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 3: RAPORLAR -->
+      <div id="dashReport" class="dash-section">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-val reportTodaySync">0 dk</div>
+            <div class="stat-lbl">Bugün Toplam</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val reportBlocksSync" style="color:var(--green);">0</div>
+            <div class="stat-lbl">Tamamlanan Blok</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val reportWeekSync" style="color:var(--amber);">0 dk</div>
+            <div class="stat-lbl">Son 7 Gün</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="box-title">Haftalık Çalışma Grafiği</div>
+          <div class="chart-bars reportChartSync"></div>
+        </div>
+
+        <div class="card">
+          <div class="box-title">
+            <span>Geçmiş Oturumlar (Hesabınla Senkronize)</span>
+            <button class="clearReportSync" style="background:transparent;color:var(--red);font-size:11px;font-weight:600;" type="button">Tümünü Sil</button>
+          </div>
+          <div class="reportLogSync"></div>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 4: AYARLAR -->
+      <div id="dashSettings" class="dash-section">
+        <div class="card" style="margin-bottom:14px;">
+          <h3>Hesap Bilgileri</h3>
+          <p class="sub">Toplantılarda ve sohbetlerde görünen adını dilediğin zaman güncelleyebilirsin.</p>
+          <div style="display:flex;gap:8px;max-width:440px;margin-bottom:12px;">
+            <input id="settingsDisplayName" class="text-input" type="text" maxlength="28" />
+            <button id="saveProfileBtn" class="btn-primary" type="button">Kaydet</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Kullanıcı adı: <strong id="settingsUsernameText" style="color:var(--text);"></strong></div>
+          <button id="logoutBtn" class="btn-danger-soft" type="button">Hesaptan Çıkış Yap</button>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <h3>Görünüm ve Tema</h3>
+          <p class="sub">Göz konforuna göre arayüz temasını seç.</p>
+          <div class="theme-grid" style="max-width:480px;margin-bottom:0;">
+            <button class="theme-opt" data-set-theme="light" type="button"><span class="theme-swatch" style="background:#ffffff;"></span> Beyaz Tema</button>
+            <button class="theme-opt" data-set-theme="dark" type="button"><span class="theme-swatch" style="background:#181c24;"></span> Koyu Tema</button>
+            <button class="theme-opt" data-set-theme="midnight" type="button"><span class="theme-swatch" style="background:#0f172a;"></span> Gece Mavisi</button>
+            <button class="theme-opt" data-set-theme="amoled" type="button"><span class="theme-swatch" style="background:#000000;"></span> Saf Siyah</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Ses ve Kulaklık</h3>
+          <div class="switch-row">
+            <label>
+              Akıllı Bluetooth Müzik Modu
+              <small>Ders sırasında mikrofon kapalıyken kulaklığı yüksek kaliteli müzik modunda tutar</small>
+            </label>
+            <input id="btSafeToggleDash" class="btSafeSync" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
 
-<!-- ODA EKRANI -->
-<div id="roomView">
+<!-- ============================================================
+     3. TOPLANTI ODASI EKRANI
+============================================================ -->
+<section id="roomView">
   <header class="top-bar">
     <div class="top-left">
       <div class="app-chip">
         <img src="icon.svg" alt="" />
         <span>MuzikSohbet</span>
       </div>
-      <button id="copyRoomBtn" class="pill clickable" type="button" title="Oda Kodunu Kopyala">
+      <button id="copyRoomBtn" class="pill clickable" type="button" title="6 Haneli Kodu Kopyala">
         <span id="roomCodeText">------</span>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+      <button id="copyInviteLinkBtn" class="pill clickable" type="button" title="Tek Tıkla Katılım Linkini Kopyala">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span class="hide-sm">Bağlantı Kopyala</span>
       </button>
       <div class="pill" title="Katılımcı Sayısı">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -652,7 +1018,7 @@
 
     <div class="top-right">
       <button id="miniTimerPill" class="mini-timer" type="button" title="Çalışma Sayacını Aç">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>
         <span id="miniTimerClock">50:00</span>
         <span id="miniTimerTag" class="mode-tag">Ortak</span>
       </button>
@@ -663,45 +1029,48 @@
   </header>
 
   <main class="main-workspace">
-    <!-- ANA SAHNE -->
     <div class="stage-area">
-      <!-- CANLI PDF & SORU TAHTASI -->
-      <div id="boardWorkspace">
-        <div class="board-toolbar">
-          <button id="toolPenBtn" class="tb-btn active" type="button">Kalem</button>
-          <button id="toolHiliteBtn" class="tb-btn" type="button">Fosforlu</button>
-          <button id="toolEraserBtn" class="tb-btn" type="button">Silgi</button>
+      <!-- YÜKSEK KALİTELİ PDF & FOTOĞRAF SUNUCU (YAZMA/ÇİZME YOK) -->
+      <div id="viewerWorkspace">
+        <div class="viewer-toolbar">
+          <button id="viewerOpenPdfBtn" class="tb-btn primary" type="button">PDF Seç</button>
+          <button id="viewerOpenPhotosBtn" class="tb-btn" type="button">Fotoğraf Seç</button>
           <div class="tb-sep"></div>
-          <button class="color-dot active" data-color="#111827" style="background:#111827;" type="button"></button>
-          <button class="color-dot" data-color="#ef4444" style="background:#ef4444;" type="button"></button>
-          <button class="color-dot" data-color="#2563eb" style="background:#2563eb;" type="button"></button>
-          <button class="color-dot" data-color="#16a34a" style="background:#16a34a;" type="button"></button>
-          <button class="color-dot" data-color="#f59e0b" style="background:#f59e0b;" type="button"></button>
-          <select id="brushSizeSel" class="tb-btn" style="padding:0 6px;">
-            <option value="3">İnce</option>
-            <option value="5" selected>Orta</option>
-            <option value="10">Kalın</option>
-          </select>
-          <div class="tb-sep"></div>
-          <button id="boardUndoBtn" class="tb-btn" type="button" title="Geri Al">Geri Al</button>
-          <button id="boardClearInkBtn" class="tb-btn" type="button" title="Çizimleri Temizle">Temizle</button>
-          <button id="boardBgCycleBtn" class="tb-btn" type="button" title="Kağıt Tipi">Kağıt</button>
-          <div class="tb-sep"></div>
-          <button id="boardLoadPdfBtn" class="tb-btn primary" type="button">PDF Aç</button>
-          <button id="boardLoadImgBtn" class="tb-btn" type="button">Görsel</button>
 
-          <div id="pdfNavBox" class="pdf-nav">
-            <button id="pdfPrevBtn" class="tb-btn" style="height:22px;padding:0 6px;" type="button">‹</button>
-            <span id="pdfPageInfo">1/1</span>
-            <button id="pdfNextBtn" class="tb-btn" style="height:22px;padding:0 6px;" type="button">›</button>
+          <div class="page-nav-pill">
+            <button id="viewerPrevBtn" class="tb-btn" style="height:22px;padding:0 7px;border:none;" type="button">‹</button>
+            <span id="viewerPageText" style="padding:0 4px;">0 / 0</span>
+            <button id="viewerNextBtn" class="tb-btn" style="height:22px;padding:0 7px;border:none;" type="button">›</button>
           </div>
 
-          <button id="boardStopBtn" class="tb-btn danger" style="margin-left:auto;" type="button">Yayını Bitir</button>
+          <div class="tb-sep"></div>
+          <button id="viewerZoomOutBtn" class="tb-btn" type="button" title="Uzaklaştır">−</button>
+          <span id="viewerZoomLabel" style="font-size:11px;font-weight:700;color:var(--muted);min-width:38px;text-align:center;">100%</span>
+          <button id="viewerZoomInBtn" class="tb-btn" type="button" title="Yakınlaştır">+</button>
+          <button id="viewerFitBtn" class="tb-btn" type="button" title="Ekrana Sığdır">Sığdır</button>
+          <button id="viewerRotateBtn" class="tb-btn" type="button" title="90° Döndür">Döndür</button>
+
+          <button id="viewerStopBtn" class="tb-btn danger" style="margin-left:auto;" type="button">Sunumu Bitir</button>
+
           <input id="pdfFileInput" type="file" accept="application/pdf" style="display:none;" />
-          <input id="imgFileInput" type="file" accept="image/*" style="display:none;" />
+          <input id="photoFileInput" type="file" accept="image/*" multiple style="display:none;" />
         </div>
-        <div class="board-canvas-wrap">
-          <canvas id="boardCanvas" width="1280" height="720"></canvas>
+
+        <div id="viewerStage" class="viewer-stage">
+          <canvas id="viewerCanvas" width="1920" height="1080"></canvas>
+
+          <button id="stageArrowLeft" class="viewer-nav-arrow left" type="button" aria-label="Önceki Sayfa">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button id="stageArrowRight" class="viewer-nav-arrow right" type="button" aria-label="Sonraki Sayfa">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div id="viewerEmptyCta" class="viewer-empty-cta">
+            <div style="font-size:15px;font-weight:700;">HD PDF veya Fotoğraf Sunumu Hazır</div>
+            <div style="font-size:12px;color:var(--muted);max-width:340px;">Yukarıdan bir PDF belgesi veya fotoğraf seç; sağa/sola kaydırarak sayfalar arasında geçiş yapabilirsin.</div>
+          </div>
+          <div id="viewerSwipeHint" class="viewer-swipe-hint" style="display:none;">Kaydırarak sayfa değiştir • Çift dokun: Yakınlaştır</div>
         </div>
       </div>
 
@@ -713,7 +1082,7 @@
     <aside id="sidePanel" class="hidden">
       <div class="panel-header">
         <h2 id="panelTitleText">Çalışma Sayacı</h2>
-        <button id="closePanelBtn" class="icon-btn" style="width:30px;height:30px;" type="button" aria-label="Paneli Kapat">
+        <button id="closePanelBtn" class="icon-btn" style="width:30px;height:30px;" type="button" aria-label="Kapat">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -756,41 +1125,41 @@
             </div>
           </div>
 
-          <button id="savePartialLogBtn" class="btn-secondary" type="button">Geçen Süreyi Rapora Kaydet</button>
+          <button id="savePartialLogBtn" class="btn-secondary" style="width:100%;" type="button">Geçen Süreyi Rapora Kaydet</button>
         </div>
 
         <!-- 2. RAPOR -->
         <div id="reportTab" class="tab-pane">
           <div class="stat-grid">
             <div class="stat-card">
-              <div id="statTodayTime" class="stat-val">0 dk</div>
+              <div class="stat-val reportTodaySync">0 dk</div>
               <div class="stat-lbl">Bugün</div>
             </div>
             <div class="stat-card">
-              <div id="statTodayBlocks" class="stat-val" style="color:var(--green);">0</div>
+              <div class="stat-val reportBlocksSync" style="color:var(--green);">0</div>
               <div class="stat-lbl">Blok</div>
             </div>
             <div class="stat-card">
-              <div id="statWeekTime" class="stat-val" style="color:var(--amber);">0 dk</div>
-              <div class="stat-lbl">Son 7 Gün</div>
+              <div class="stat-val reportWeekSync" style="color:var(--amber);">0 dk</div>
+              <div class="stat-lbl">7 Gün</div>
             </div>
           </div>
 
           <div class="box">
             <div class="box-title">Haftalık Çalışma Grafiği</div>
-            <div id="weeklyChart" class="chart-bars"></div>
+            <div class="chart-bars reportChartSync"></div>
           </div>
 
           <div class="box">
             <div class="box-title">
               <span>Tamamlanan Oturumlar</span>
-              <button id="clearReportBtn" style="background:transparent;color:var(--red);font-size:11px;font-weight:600;" type="button">Temizle</button>
+              <button class="clearReportSync" style="background:transparent;color:var(--red);font-size:11px;font-weight:600;" type="button">Temizle</button>
             </div>
-            <div id="reportLogList"></div>
+            <div class="reportLogSync"></div>
           </div>
         </div>
 
-        <!-- 3. SOHBET -->
+        <!-- 3. ODA SOHBETİ -->
         <div id="chatTab" class="tab-pane flex-pane">
           <div id="chatList" class="chat-list"></div>
           <form id="chatForm" class="chat-form">
@@ -812,23 +1181,19 @@
 
             <div class="sp-select-row">
               <select id="spPlaylistSelect" title="Çalma Listesi Seç"></select>
-              <button id="spConnectBtn" class="sp-auth-pill" type="button" title="Kendi Spotify çalma listelerini ve aramayı etkinleştir">
-                Listelerimi Çek
-              </button>
+              <button id="spConnectBtn" class="sp-auth-pill" type="button">Listelerimi Çek</button>
             </div>
 
-            <!-- Arama Sonuçları Açılır Listesi -->
             <div id="spSearchDropdown"></div>
           </div>
 
-          <!-- Doğrudan Tam Boy Gömülü Spotify Oynatıcı -->
           <div id="spEmbedWrap" class="sp-embed-wrap"></div>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- ALT KONTROL ÇUBUĞU (MEET / TEAMS DÜZENİ) -->
+  <!-- ALT KONTROL ÇUBUĞU -->
   <footer class="bottom-bar">
     <div class="bar-left">
       <span id="liveClockText">--:--</span>
@@ -842,9 +1207,8 @@
       <button id="flipCamBtn" class="ctrl-btn" type="button" title="Kamerayı Çevir">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
       </button>
-      <button id="screenBtn" class="ctrl-btn" type="button" title="Ekran veya Tahta Paylaş"></button>
+      <button id="screenBtn" class="ctrl-btn" type="button" title="Ekran veya PDF/Fotoğraf Paylaş"></button>
 
-      <!-- Mobil ekranda panel kısayolları -->
       <div class="mobile-util-sep"></div>
       <button class="util-btn mobile-only-util" data-open-tab="timerTab" type="button" title="Sayaç">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>
@@ -860,7 +1224,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       </button>
 
-      <button id="leaveBtn" class="ctrl-btn danger" type="button" title="Odadan Ayrıl">
+      <button id="leaveBtn" class="ctrl-btn danger" type="button" title="Toplantıdan Ayrıl">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="22" y1="2" x2="2" y2="22"/></svg>
         <span class="ctrl-lbl">Ayrıl</span>
       </button>
@@ -873,22 +1237,22 @@
       <button class="util-btn" data-open-tab="reportTab" type="button" title="Çalışma Raporu">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
       </button>
-      <button class="util-btn" data-open-tab="chatTab" type="button" title="Sohbet">
+      <button class="util-btn" data-open-tab="chatTab" type="button" title="Oda Sohbeti">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         <span class="badge-dot chatBadgeSync">0</span>
       </button>
-      <button class="util-btn" data-open-tab="musicTab" type="button" title="Spotify Oynatıcı">
+      <button class="util-btn" data-open-tab="musicTab" type="button" title="Spotify">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       </button>
     </div>
   </footer>
-</div>
+</section>
 
 <script>
   // --- TEMEL YAPILANDIRMA ---
   const FIREBASE_DB_URL = "https://muziksohbet-default-rtdb.firebaseio.com";
   const SPOTIFY_CLIENT_ID = "731c4794897b4240ba95572cd620e0c5";
-  const REDIRECT_URI = (window.location.origin + window.location.pathname.replace(/index\.html$/, '')).replace(/\/?$/, '/');
+  const BASE_URL = (window.location.origin + window.location.pathname.replace(/index\.html$/, '')).replace(/\/?$/, '/');
   const SPOTIFY_SCOPES = "playlist-read-private playlist-read-collaborative";
 
   const ICE_SERVERS = [
@@ -901,12 +1265,12 @@
   ];
 
   const ICONS = {
-    mic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
-    micOff: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
-    cam: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
-    camOff: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.34l1 1L22 8v8"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2l10 10Z"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
-    screen: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
-    board: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    mic: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+    micOff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+    cam: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+    camOff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.66 6H14a2 2 0 0 1 2 2v2.34l1 1L22 8v8"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2l10 10Z"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+    screen: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
     micSm: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>',
     micOffSm: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/></svg>',
     screenSm: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'
@@ -940,19 +1304,13 @@
     localStorage.setItem('ms_theme', themeKey);
     document.documentElement.setAttribute('data-theme', themeKey);
     document.getElementById('metaThemeColor').setAttribute('content', THEME_META[themeKey].color);
-    document.getElementById('lobbyThemeLabel').textContent = THEME_META[themeKey].label;
-    document.querySelectorAll('.theme-opt').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.setTheme === themeKey);
-    });
+    document.querySelectorAll('.themeLabelSync').forEach(el => { el.textContent = THEME_META[themeKey].label; });
+    document.querySelectorAll('.theme-opt').forEach(btn => btn.classList.toggle('active', btn.dataset.setTheme === themeKey));
   }
-
-  document.querySelectorAll('.theme-opt').forEach(btn => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
-  });
-  document.getElementById('lobbyThemeCycleBtn').addEventListener('click', () => {
-    const next = THEME_ORDER[(THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length];
-    applyTheme(next);
-  });
+  document.querySelectorAll('.theme-opt').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme)));
+  function cycleTheme() { applyTheme(THEME_ORDER[(THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length]); }
+  document.getElementById('authThemeBtn').addEventListener('click', cycleTheme);
+  document.getElementById('dashThemeCycleBtn').addEventListener('click', cycleTheme);
   applyTheme(currentTheme);
 
   // --- PWA KURULUM ---
@@ -971,9 +1329,13 @@
     document.getElementById('installBanner').style.display = 'none';
   });
 
-  // --- DURUM DEĞİŞKENLERİ ---
+  // --- GENEL DURUM ---
   const myPeerId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-  let myName = localStorage.getItem('ms_username') || '';
+  let authUser = null; // { username, displayName }
+  let pendingJoinRoom = null;
+  let studyLogs = [];
+  let recentRooms = [];
+
   let currentRoom = null;
   let preMicOn = false;
   let preCamOn = true;
@@ -981,14 +1343,14 @@
   let camEnabled = true;
   let facingMode = 'user';
   let btSafeMode = true;
-  let shareMode = 'none';
+  let shareMode = 'none'; // 'none' | 'screen' | 'viewer'
 
   let localAudioTrack = null;
   let localCamTrack = null;
   let screenVideoTrack = null;
   let screenAudioTrack = null;
-  let boardStreamTrack = null;
-  let boardKeepAliveTimer = null;
+  let viewerStreamTrack = null;
+  let viewerKeepAliveTimer = null;
   let mixAudioCtx = null;
 
   const peers = {};
@@ -997,14 +1359,13 @@
   let activeTab = 'timerTab';
   let unreadChats = 0;
 
-  // --- SAYAÇ ---
   let timerMode = 'shared';
   let sharedTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let soloTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let lastLoggedKey = '';
   let timerInterval = null;
 
-  // --- SADE SPOTIFY GÖMÜLÜ OYNATICI DURUMU ---
+  // --- SPOTIFY GÖMÜLÜ OYNATICI ---
   let spotifyToken = localStorage.getItem('ms_sp_token') || null;
   let spotifyRefresh = localStorage.getItem('ms_sp_refresh') || null;
   let spotifyExpiry = Number(localStorage.getItem('ms_sp_exp') || 0);
@@ -1038,6 +1399,25 @@
     const h = Math.floor(totalMin / 60), m = totalMin % 60;
     return m === 0 ? `${h} sa` : `${h} sa ${m} dk`;
   }
+  function getInviteUrl(roomCode) { return `${BASE_URL}?room=${roomCode}`; }
+  function extractRoomCode(raw) {
+    const str = String(raw || '').trim();
+    const urlMatch = str.match(/[?&]room=(\d{6})/);
+    if (urlMatch) return urlMatch[1];
+    const digits = str.replace(/\D/g, '');
+    return digits.length === 6 ? digits : null;
+  }
+  async function copyText(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(okMsg); } catch (__) {}
+      ta.remove();
+    }
+  }
   function playGentleChime() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1058,48 +1438,403 @@
     }
   }
   function updateLiveClock() {
-    const now = new Date();
-    document.getElementById('liveClockText').textContent = now.toTimeString().slice(0, 5);
+    document.getElementById('liveClockText').textContent = new Date().toTimeString().slice(0, 5);
   }
-  setInterval(updateLiveClock, 15000);
-  updateLiveClock();
+  setInterval(updateLiveClock, 15000); updateLiveClock();
 
-  // --- GİRİŞ EKRANI KONTROLLERİ ---
-  document.getElementById('nameInput').value = myName;
-  document.getElementById('preMicBtn').addEventListener('click', () => {
-    preMicOn = !preMicOn;
-    const btn = document.getElementById('preMicBtn');
-    btn.classList.toggle('active', preMicOn);
-    btn.innerHTML = (preMicOn ? ICONS.mic : ICONS.micOff) + `<span>${preMicOn ? 'Mikrofon Açık' : 'Mikrofon Kapalı'}</span>`;
+  async function hashPassword(str) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ms_salt_' + str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+
+  // ============================================================
+  // 1. HESAP GİRİŞİ / KAYIT SİSTEMİ
+  // ============================================================
+  let authMode = 'login';
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById('tabLoginModeBtn').classList.toggle('active', mode === 'login');
+    document.getElementById('tabRegisterModeBtn').classList.toggle('active', mode === 'register');
+    document.getElementById('displayNameWrap').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('authSubmitBtn').textContent = mode === 'register' ? 'Hesap Oluştur ve Giriş Yap' : 'Giriş Yap';
+    document.getElementById('authErrorBox').style.display = 'none';
+  }
+  document.getElementById('tabLoginModeBtn').addEventListener('click', () => setAuthMode('login'));
+  document.getElementById('tabRegisterModeBtn').addEventListener('click', () => setAuthMode('register'));
+
+  function showAuthError(msg) {
+    const el = document.getElementById('authErrorBox');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  document.getElementById('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    document.getElementById('authErrorBox').style.display = 'none';
+    const rawUser = document.getElementById('authUsername').value.trim().toLowerCase();
+    const username = rawUser.replace(/[^a-z0-9_]/g, '');
+    const password = document.getElementById('authPassword').value;
+    const displayName = document.getElementById('authDisplayName').value.trim();
+
+    if (username.length < 3 || username !== rawUser) {
+      showAuthError('Kullanıcı adı en az 3 karakter olmalı ve sadece harf, rakam veya alt çizgi (_) içermelidir.');
+      return;
+    }
+    if (password.length < 4) {
+      showAuthError('Şifre en az 4 karakter olmalıdır.');
+      return;
+    }
+
+    const submitBtn = document.getElementById('authSubmitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Kontrol ediliyor...';
+
+    try {
+      const pwHash = await hashPassword(password);
+      const accRef = db.ref(`accounts/${username}`);
+      const snap = await accRef.once('value');
+
+      if (authMode === 'register') {
+        if (snap.exists()) {
+          showAuthError('Bu kullanıcı adı zaten alınmış. Farklı bir kullanıcı adı seç veya Giriş Yap sekmesine geç.');
+          submitBtn.disabled = false; setAuthMode('register'); return;
+        }
+        const finalName = displayName || username;
+        await accRef.set({
+          username,
+          displayName: finalName,
+          passwordHash: pwHash,
+          createdAt: Date.now()
+        });
+        completeLogin({ username, displayName: finalName });
+      } else {
+        if (!snap.exists()) {
+          showAuthError('Bu kullanıcı adıyla kayıtlı hesap bulunamadı. Önce Hesap Oluştur sekmesinden kayıt ol.');
+          submitBtn.disabled = false; setAuthMode('login'); return;
+        }
+        const data = snap.val();
+        if (data.passwordHash !== pwHash) {
+          showAuthError('Şifre hatalı. Tekrar dene.');
+          submitBtn.disabled = false; setAuthMode('login'); return;
+        }
+        completeLogin({ username: data.username || username, displayName: data.displayName || username });
+      }
+    } catch (_) {
+      showAuthError('Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.');
+      submitBtn.disabled = false; setAuthMode(authMode);
+    }
   });
-  document.getElementById('preCamBtn').addEventListener('click', () => {
-    preCamOn = !preCamOn;
-    const btn = document.getElementById('preCamBtn');
-    btn.classList.toggle('active', preCamOn);
-    btn.innerHTML = (preCamOn ? ICONS.cam : ICONS.camOff) + `<span>${preCamOn ? 'Kamera Açık' : 'Kamera Kapalı'}</span>`;
+
+  async function completeLogin(userObj) {
+    authUser = userObj;
+    localStorage.setItem('ms_auth_user', JSON.stringify(userObj));
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authSubmitBtn').disabled = false;
+    setAuthMode(authMode);
+
+    document.getElementById('authView').style.display = 'none';
+    document.getElementById('dashboardView').style.display = 'flex';
+    updateUserProfileUI();
+    await loadAccountDataFromCloud();
+    initHubChat();
+
+    if (pendingJoinRoom) {
+      const r = pendingJoinRoom;
+      pendingJoinRoom = null;
+      document.getElementById('pendingInviteBanner').style.display = 'none';
+      enterRoom(r);
+    }
+  }
+
+  function updateUserProfileUI() {
+    if (!authUser) return;
+    const init = (authUser.displayName || authUser.username || 'U').trim().charAt(0).toUpperCase();
+    document.getElementById('railAvatar').textContent = init;
+    document.getElementById('railDisplayName').textContent = authUser.displayName;
+    document.getElementById('railUsername').textContent = '@' + authUser.username;
+    document.getElementById('settingsDisplayName').value = authUser.displayName;
+    document.getElementById('settingsUsernameText').textContent = '@' + authUser.username;
+  }
+
+  async function loadAccountDataFromCloud() {
+    if (!authUser) return;
+    const localKey = 'ms_logs_' + authUser.username;
+    try { studyLogs = JSON.parse(localStorage.getItem(localKey) || '[]'); } catch (_) { studyLogs = []; }
+    try { recentRooms = JSON.parse(localStorage.getItem('ms_recent_' + authUser.username) || '[]'); } catch (_) { recentRooms = []; }
+
+    try {
+      const snap = await db.ref(`accounts/${authUser.username}/studyLogs`).once('value');
+      if (snap.exists()) {
+        const cloudLogs = snap.val();
+        if (Array.isArray(cloudLogs) && cloudLogs.length >= studyLogs.length) {
+          studyLogs = cloudLogs;
+          localStorage.setItem(localKey, JSON.stringify(studyLogs));
+        }
+      }
+    } catch (_) {}
+
+    renderReport();
+    renderRecentRooms();
+  }
+
+  document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+    if (!authUser) return;
+    const newName = document.getElementById('settingsDisplayName').value.trim();
+    if (!newName) { showToast('Görünen ad boş olamaz'); return; }
+    authUser.displayName = newName;
+    localStorage.setItem('ms_auth_user', JSON.stringify(authUser));
+    await db.ref(`accounts/${authUser.username}/displayName`).set(newName).catch(() => {});
+    updateUserProfileUI();
+    showToast('Profil bilgilerin güncellendi');
   });
-  document.getElementById('createRoomBtn').addEventListener('click', () => {
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    detachHubChatListeners();
+    authUser = null;
+    localStorage.removeItem('ms_auth_user');
+    document.getElementById('dashboardView').style.display = 'none';
+    document.getElementById('authView').style.display = 'flex';
+    showToast('Hesaptan çıkış yapıldı');
+  });
+
+  // ============================================================
+  // 2. ANA PANEL (DASHBOARD) GEZİNME & TOPLANTILAR
+  // ============================================================
+  const DASH_TITLES = { dashMeet: 'Toplantılar', dashChat: 'Sohbet', dashReport: 'Çalışma Raporları', dashSettings: 'Ayarlar' };
+  document.querySelectorAll('[data-dash]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.dash;
+      document.querySelectorAll('[data-dash]').forEach(b => b.classList.toggle('active', b.dataset.dash === id));
+      document.querySelectorAll('.dash-section').forEach(s => s.classList.toggle('active', s.id === id));
+      document.getElementById('dashPageTitle').textContent = DASH_TITLES[id] || '';
+      if (id === 'dashReport') renderReport();
+    });
+  });
+
+  function renderPreJoinChips() {
+    const m = document.getElementById('preMicBtn');
+    m.classList.toggle('active', preMicOn);
+    m.innerHTML = (preMicOn ? ICONS.mic : ICONS.micOff) + `<span>${preMicOn ? 'Mikrofon Açık' : 'Mikrofon Kapalı'}</span>`;
+    const c = document.getElementById('preCamBtn');
+    c.classList.toggle('active', preCamOn);
+    c.innerHTML = (preCamOn ? ICONS.cam : ICONS.camOff) + `<span>${preCamOn ? 'Kamera Açık' : 'Kamera Kapalı'}</span>`;
+  }
+  document.getElementById('preMicBtn').addEventListener('click', () => { preMicOn = !preMicOn; renderPreJoinChips(); });
+  document.getElementById('preCamBtn').addEventListener('click', () => { preCamOn = !preCamOn; renderPreJoinChips(); });
+  renderPreJoinChips();
+
+  let generatedInviteRoom = null;
+  document.getElementById('dashCreateRoomBtn').addEventListener('click', () => {
     enterRoom(String(Math.floor(100000 + Math.random() * 900000)));
   });
-  document.getElementById('joinRoomBtn').addEventListener('click', () => {
-    const code = document.getElementById('roomCodeInput').value.replace(/\D/g, '');
-    if (code.length !== 6) { showToast('6 haneli oda kodunu eksiksiz gir'); return; }
-    enterRoom(code);
+  document.getElementById('dashCreateLinkBtn').addEventListener('click', () => {
+    generatedInviteRoom = String(Math.floor(100000 + Math.random() * 900000));
+    const link = getInviteUrl(generatedInviteRoom);
+    document.getElementById('createdLinkCode').textContent = generatedInviteRoom;
+    document.getElementById('createdLinkUrl').textContent = link;
+    document.getElementById('createdLinkBox').classList.add('active');
+    saveRecentRoom(generatedInviteRoom);
+    copyText(link, 'Davet bağlantısı kopyalandı');
+  });
+  document.getElementById('copyCreatedLinkBtn').addEventListener('click', () => {
+    if (generatedInviteRoom) copyText(getInviteUrl(generatedInviteRoom), 'Davet bağlantısı kopyalandı');
+  });
+  document.getElementById('enterCreatedLinkBtn').addEventListener('click', () => {
+    if (generatedInviteRoom) enterRoom(generatedInviteRoom);
   });
 
-  // --- ODAYA GİRİŞ ---
+  document.getElementById('dashJoinBtn').addEventListener('click', () => {
+    const code = extractRoomCode(document.getElementById('dashJoinInput').value);
+    if (!code) { showToast('Geçerli bir 6 haneli oda kodu veya davet bağlantısı gir'); return; }
+    document.getElementById('dashJoinInput').value = '';
+    enterRoom(code);
+  });
+  document.getElementById('dashJoinInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('dashJoinBtn').click();
+  });
+
+  function saveRecentRoom(code) {
+    if (!authUser) return;
+    recentRooms = [{ code, time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), date: new Date().toLocaleDateString('tr-TR') }, ...recentRooms.filter(r => r.code !== code)].slice(0, 6);
+    localStorage.setItem('ms_recent_' + authUser.username, JSON.stringify(recentRooms));
+    renderRecentRooms();
+  }
+  function renderRecentRooms() {
+    const el = document.getElementById('recentRoomsList');
+    if (!recentRooms.length) {
+      el.innerHTML = '<div style="font-size:12px;color:var(--muted);">Henüz bir toplantıya katılmadın.</div>';
+      return;
+    }
+    el.innerHTML = recentRooms.map(r => `
+      <div class="recent-room-row">
+        <div>
+          <strong>Oda ${escapeHtml(r.code)}</strong>
+          <small>${escapeHtml(r.date)} • ${escapeHtml(r.time)}</small>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-secondary" style="padding:6px 10px;font-size:11px;" onclick="copyText(getInviteUrl('${r.code}'),'Davet bağlantısı kopyalandı')" type="button">Link Kopyala</button>
+          <button class="btn-primary" style="padding:6px 12px;font-size:11px;" onclick="enterRoom('${r.code}')" type="button">Katıl</button>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('clearRecentRoomsBtn').addEventListener('click', () => {
+    recentRooms = [];
+    if (authUser) localStorage.removeItem('ms_recent_' + authUser.username);
+    renderRecentRooms();
+  });
+
+  // ============================================================
+  // 2B. TEAMS STİLİ ANA SOHBET MERKEZİ
+  // ============================================================
+  let activeHubChannel = { type: 'general', id: 'general', title: 'Genel Çalışma Sohbeti', sub: 'Tüm hesaplara açık çalışma kanalı' };
+  let hubChatRef = null;
+  let dmListRef = null;
+  let userDmContacts = [];
+
+  function detachHubChatListeners() {
+    if (hubChatRef) { hubChatRef.off(); hubChatRef = null; }
+    if (dmListRef) { dmListRef.off(); dmListRef = null; }
+  }
+
+  function initHubChat() {
+    if (!authUser) return;
+    detachHubChatListeners();
+    dmListRef = db.ref(`accounts/${authUser.username}/dmContacts`);
+    dmListRef.on('value', (snap) => {
+      const val = snap.val() || {};
+      userDmContacts = Object.keys(val).map(u => ({ username: u, displayName: val[u].displayName || u }));
+      renderHubChannels();
+    });
+    selectHubChannel(activeHubChannel);
+  }
+
+  function renderHubChannels() {
+    const list = document.getElementById('hubChannelList');
+    let html = `
+      <button class="hub-channel-btn ${activeHubChannel.id === 'general' ? 'active' : ''}" data-ch="general" type="button">
+        <span style="width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;">#</span>
+        <span>Genel Çalışma</span>
+      </button>`;
+    userDmContacts.forEach(c => {
+      const dmId = [authUser.username, c.username].sort().join('__');
+      const init = c.displayName.charAt(0).toUpperCase();
+      html += `
+        <button class="hub-channel-btn ${activeHubChannel.id === dmId ? 'active' : ''}" data-dm-user="${escapeHtml(c.username)}" data-dm-name="${escapeHtml(c.displayName)}" type="button">
+          <span style="width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;">${escapeHtml(init)}</span>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.displayName)}</span>
+        </button>`;
+    });
+    list.innerHTML = html;
+
+    list.querySelectorAll('[data-ch="general"]').forEach(b => b.onclick = () => {
+      selectHubChannel({ type: 'general', id: 'general', title: 'Genel Çalışma Sohbeti', sub: 'Tüm hesaplara açık çalışma kanalı' });
+    });
+    list.querySelectorAll('[data-dm-user]').forEach(b => b.onclick = () => {
+      const u = b.dataset.dmUser, n = b.dataset.dmName;
+      const dmId = [authUser.username, u].sort().join('__');
+      selectHubChannel({ type: 'dm', id: dmId, targetUser: u, title: n, sub: '@' + u + ' ile özel sohbet' });
+    });
+  }
+
+  function selectHubChannel(ch) {
+    activeHubChannel = ch;
+    renderHubChannels();
+    document.getElementById('hubChatTitle').textContent = ch.title;
+    document.getElementById('hubChatSub').textContent = ch.sub;
+    const msgBox = document.getElementById('hubChatMessages');
+    msgBox.innerHTML = '';
+
+    if (hubChatRef) hubChatRef.off();
+    const path = ch.type === 'general' ? 'hubChats/general' : `hubChats/dm/${ch.id}`;
+    hubChatRef = db.ref(path).limitToLast(60);
+    hubChatRef.on('child_added', (snap) => {
+      const msg = snap.val();
+      if (!msg) return;
+      const isMine = authUser && msg.senderUser === authUser.username;
+      const div = document.createElement('div');
+      div.className = 'chat-msg' + (isMine ? ' mine' : '');
+      let inviteHtml = '';
+      if (msg.inviteRoom) {
+        inviteHtml = `
+          <div class="invite-chat-card">
+            <div>
+              <strong style="font-size:12px;display:block;">Çalışma Toplantısı Daveti</strong>
+              <small style="font-size:11px;color:var(--muted);">Oda Kodu: ${escapeHtml(msg.inviteRoom)}</small>
+            </div>
+            <button class="btn-primary btn-green" style="padding:6px 12px;font-size:11px;" onclick="enterRoom('${escapeHtml(msg.inviteRoom)}')" type="button">Katıl</button>
+          </div>`;
+      }
+      div.innerHTML = `<div class="chat-meta">${escapeHtml(msg.senderName)} • ${escapeHtml(msg.time || '')}</div><div class="chat-text">${linkify(msg.text || '')}</div>${inviteHtml}`;
+      msgBox.appendChild(div);
+      msgBox.scrollTop = msgBox.scrollHeight;
+    });
+  }
+
+  document.getElementById('startDmForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!authUser) return;
+    const inp = document.getElementById('dmUsernameInput');
+    const target = inp.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!target || target === authUser.username) { showToast('Arkadaşının kullanıcı adını yaz'); return; }
+    try {
+      const snap = await db.ref(`accounts/${target}/displayName`).once('value');
+      if (!snap.exists()) { showToast(`@${target} kullanıcı adıyla kayıtlı hesap bulunamadı`); return; }
+      const targetName = snap.val() || target;
+      await db.ref(`accounts/${authUser.username}/dmContacts/${target}`).set({ displayName: targetName });
+      await db.ref(`accounts/${target}/dmContacts/${authUser.username}`).set({ displayName: authUser.displayName });
+      inp.value = '';
+      const dmId = [authUser.username, target].sort().join('__');
+      selectHubChannel({ type: 'dm', id: dmId, targetUser: target, title: targetName, sub: '@' + target + ' ile özel sohbet' });
+    } catch (_) { showToast('Sohbet başlatılamadı'); }
+  });
+
+  function pushHubMessage(text, inviteRoom = '') {
+    if (!authUser) return;
+    const path = activeHubChannel.type === 'general' ? 'hubChats/general' : `hubChats/dm/${activeHubChannel.id}`;
+    db.ref(path).push({
+      senderUser: authUser.username,
+      senderName: authUser.displayName,
+      text,
+      inviteRoom,
+      time: new Date().toTimeString().slice(0, 5)
+    });
+  }
+
+  document.getElementById('hubChatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('hubChatInput'), txt = inp.value.trim();
+    if (!txt) return;
+    pushHubMessage(txt);
+    inp.value = '';
+  });
+
+  document.getElementById('hubSendInviteBtn').addEventListener('click', () => {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    pushHubMessage('Seni çalışma toplantısına davet etti:', code);
+    saveRecentRoom(code);
+    showToast('Toplantı daveti sohbete gönderildi');
+  });
+
+  // ============================================================
+  // 3. TOPLANTI ODASINA GİRİŞ & WEBRTC
+  // ============================================================
   async function enterRoom(roomCode) {
-    myName = document.getElementById('nameInput').value.trim() || localStorage.getItem('ms_username') || 'Katılımcı';
-    localStorage.setItem('ms_username', myName);
+    if (!authUser) { pendingJoinRoom = roomCode; return; }
     currentRoom = roomCode;
     micEnabled = preMicOn;
     camEnabled = preCamOn;
+    saveRecentRoom(roomCode);
 
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission().catch(() => {});
     }
 
-    document.getElementById('lobbyView').style.display = 'none';
+    document.getElementById('dashboardView').style.display = 'none';
     document.getElementById('roomView').style.display = 'flex';
     document.getElementById('roomCodeText').textContent = roomCode;
     document.getElementById('barRoomLabel').textContent = 'Oda ' + roomCode;
@@ -1118,47 +1853,31 @@
     if (spotifyToken || spotifyRefresh) fetchUserPlaylists();
   }
 
-  // --- KAMERA & MİKROFON ---
   async function startCamera() {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } } });
       if (localCamTrack) localCamTrack.stop();
       localCamTrack = stream.getVideoTracks()[0];
       camEnabled = true;
       replaceCamTrackForAll(localCamTrack);
-    } catch (_) {
-      camEnabled = false;
-      showToast('Kameraya erişilemedi; tarayıcı iznini kontrol et');
-    }
+    } catch (_) { camEnabled = false; showToast('Kameraya erişilemedi; tarayıcı iznini kontrol et'); }
   }
   function stopCamera() {
     if (localCamTrack) { localCamTrack.stop(); localCamTrack = null; }
-    camEnabled = false;
-    replaceCamTrackForAll(null);
+    camEnabled = false; replaceCamTrackForAll(null);
   }
   async function startMic() {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       if (localAudioTrack) localAudioTrack.stop();
       localAudioTrack = stream.getAudioTracks()[0];
-      micEnabled = true;
-      updateOutgoingAudioForAll();
-    } catch (_) {
-      micEnabled = false;
-      showToast('Mikrofona erişilemedi; tarayıcı iznini kontrol et');
-    }
+      micEnabled = true; updateOutgoingAudioForAll();
+    } catch (_) { micEnabled = false; showToast('Mikrofona erişilemedi; tarayıcı iznini kontrol et'); }
   }
   function stopMic() {
     micEnabled = false;
-    if (btSafeMode) {
-      if (localAudioTrack) { localAudioTrack.stop(); localAudioTrack = null; }
-    } else if (localAudioTrack) {
-      localAudioTrack.enabled = false;
-    }
+    if (btSafeMode) { if (localAudioTrack) { localAudioTrack.stop(); localAudioTrack = null; } }
+    else if (localAudioTrack) localAudioTrack.enabled = false;
     updateOutgoingAudioForAll();
   }
 
@@ -1179,7 +1898,7 @@
   }
   function getActiveShareVideoTrack() {
     if (shareMode === 'screen' && screenVideoTrack && screenVideoTrack.readyState === 'live') return screenVideoTrack;
-    if (shareMode === 'board' && boardStreamTrack && boardStreamTrack.readyState === 'live') return boardStreamTrack;
+    if (shareMode === 'viewer' && viewerStreamTrack && viewerStreamTrack.readyState === 'live') return viewerStreamTrack;
     return null;
   }
   function updateOutgoingAudioForAll() {
@@ -1189,16 +1908,31 @@
   }
   function replaceCamTrackForAll(track) {
     Object.values(peers).forEach(p => { if (p.camSender) p.camSender.replaceTrack(track).catch(() => {}); });
-    renderVideoGrid();
-    updateMyPresence();
+    renderVideoGrid(); updateMyPresence();
   }
   function replaceScreenTrackForAll(track) {
     Object.values(peers).forEach(p => { if (p.screenSender) p.screenSender.replaceTrack(track).catch(() => {}); });
-    renderVideoGrid();
-    updateMyPresence();
+    renderVideoGrid(); updateMyPresence();
   }
 
-  // --- EKRAN VE TAHTA PAYLAŞIMI ---
+  // ============================================================
+  // 4. YÜKSEK KALİTELİ PDF & FOTOĞRAF SUNUCU (YAZMA/ÇİZME YOK)
+  // ============================================================
+  const viewerCanvas = document.getElementById('viewerCanvas');
+  const viewerCtx = viewerCanvas.getContext('2d');
+  const viewerStage = document.getElementById('viewerStage');
+
+  let viewerSourceType = 'none'; // 'none' | 'pdf' | 'photos'
+  let pdfDoc = null;
+  let photoItems = []; // Image[]
+  let viewerIndex = 1; // 1-based
+  let viewerTotal = 0;
+  let viewerZoom = 1;
+  let viewerPanX = 0;
+  let viewerPanY = 0;
+  let viewerRotation = 0; // 0, 90, 180, 270
+  let currentSourceCanvas = null; // High-res rendered page or photo
+
   function openSharePicker() {
     if (shareMode !== 'none') { stopAllSharing(); return; }
     const hasNative = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
@@ -1209,8 +1943,8 @@
   async function startNativeScreenShare() {
     document.getElementById('shareModal').classList.remove('active');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      showToast('Bu tarayıcı ekran paylaşımını kısıtlıyor; Canlı PDF Tahtası açılıyor');
-      startBoardShare();
+      showToast('Bu tarayıcı sistem ekran paylaşımını kısıtlıyor; HD PDF Sunucusu açılıyor');
+      startViewerPresentation('pdf');
       return;
     }
     try {
@@ -1224,9 +1958,25 @@
       updateOutgoingAudioForAll();
       updateControlButtons();
       showToast(screenAudioTrack ? 'Sesli ekran paylaşımı başladı' : 'Ekran paylaşımı başladı');
-    } catch (_) {
-      showToast('Ekran paylaşımı iptal edildi');
-    }
+    } catch (_) { showToast('Ekran paylaşımı iptal edildi'); }
+  }
+
+  function startViewerPresentation(autoPickType) {
+    document.getElementById('shareModal').classList.remove('active');
+    if (!viewerCanvas.captureStream) { showToast('Tarayıcı canlı doküman yayınını desteklemiyor'); return; }
+    shareMode = 'viewer';
+    document.getElementById('viewerWorkspace').classList.add('active');
+    drawViewerFrame();
+
+    viewerStreamTrack = viewerCanvas.captureStream(25).getVideoTracks()[0];
+    clearInterval(viewerKeepAliveTimer);
+    viewerKeepAliveTimer = setInterval(() => { if (shareMode === 'viewer') drawViewerFrame(); }, 900);
+
+    replaceScreenTrackForAll(viewerStreamTrack);
+    updateControlButtons();
+
+    if (autoPickType === 'pdf') document.getElementById('pdfFileInput').click();
+    else if (autoPickType === 'photo') document.getElementById('photoFileInput').click();
   }
 
   function stopAllSharing() {
@@ -1234,188 +1984,250 @@
     shareMode = 'none';
     if (screenVideoTrack) { screenVideoTrack.stop(); screenVideoTrack = null; }
     if (screenAudioTrack) { screenAudioTrack.stop(); screenAudioTrack = null; }
-    if (boardStreamTrack) { boardStreamTrack.stop(); boardStreamTrack = null; }
-    clearInterval(boardKeepAliveTimer);
-    document.getElementById('boardWorkspace').classList.remove('active');
+    if (viewerStreamTrack) { viewerStreamTrack.stop(); viewerStreamTrack = null; }
+    clearInterval(viewerKeepAliveTimer);
+    document.getElementById('viewerWorkspace').classList.remove('active');
     if (pinnedTileKey === 'local_screen') pinnedTileKey = null;
     replaceScreenTrackForAll(null);
     updateOutgoingAudioForAll();
     updateControlButtons();
-    if (prev !== 'none') showToast('Paylaşım durduruldu');
+    if (prev !== 'none') showToast('Paylaşım sonlandırıldı');
   }
 
-  document.getElementById('optNativeScreenBtn').addEventListener('click', startNativeScreenShare);
-  document.getElementById('optBoardShareBtn').addEventListener('click', () => {
-    document.getElementById('shareModal').classList.remove('active');
-    startBoardShare();
-  });
-  document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.remove('active'));
-  document.getElementById('topSettingsBtn').addEventListener('click', () => { renderPeerMixer(); document.getElementById('settingsModal').classList.add('active'); });
-  document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('active'));
-  ['shareModal', 'settingsModal'].forEach(id => {
-    document.getElementById(id).addEventListener('click', (e) => {
-      if (e.target.id === id) document.getElementById(id).classList.remove('active');
-    });
-  });
+  function resetViewerTransform() {
+    viewerZoom = 1; viewerPanX = 0; viewerPanY = 0;
+    document.getElementById('viewerZoomLabel').textContent = '100%';
+  }
 
-  // --- CANLI PDF & SORU TAHTASI ---
-  const boardCanvas = document.getElementById('boardCanvas');
-  const boardCtx = boardCanvas.getContext('2d');
-  const bgCanvas = document.createElement('canvas'); bgCanvas.width = 1280; bgCanvas.height = 720;
-  const bgCtx = bgCanvas.getContext('2d');
-  const inkCanvas = document.createElement('canvas'); inkCanvas.width = 1280; inkCanvas.height = 720;
-  const inkCtx = inkCanvas.getContext('2d');
+  function drawViewerFrame() {
+    viewerCtx.save();
+    viewerCtx.fillStyle = '#090c12';
+    viewerCtx.fillRect(0, 0, viewerCanvas.width, viewerCanvas.height);
 
-  let boardTool = 'pen', boardColor = '#111827', boardSize = 5, boardBgType = 0;
-  let isDrawing = false, lastPt = null, inkHistory = [], loadedPdfDoc = null, currentPdfPage = 1;
-
-  function drawPaperBackground() {
-    bgCtx.save();
-    bgCtx.fillStyle = boardBgType === 2 ? '#0f172a' : '#ffffff';
-    bgCtx.fillRect(0, 0, 1280, 720);
-    if (boardBgType === 1) {
-      bgCtx.strokeStyle = 'rgba(148,163,184,0.32)';
-      bgCtx.lineWidth = 1;
-      for (let x = 0; x <= 1280; x += 32) { bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, 720); bgCtx.stroke(); }
-      for (let y = 0; y <= 720; y += 32) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(1280, y); bgCtx.stroke(); }
+    if (!currentSourceCanvas) {
+      viewerCtx.fillStyle = '#64748b';
+      viewerCtx.font = '600 32px -apple-system, BlinkMacSystemFont, sans-serif';
+      viewerCtx.textAlign = 'center';
+      viewerCtx.fillText('PDF veya Fotoğraf Seçimi Bekleniyor...', viewerCanvas.width / 2, viewerCanvas.height / 2);
+      viewerCtx.restore();
+      return;
     }
-    bgCtx.restore();
-    compositeBoard();
-  }
-  function compositeBoard() {
-    boardCtx.clearRect(0, 0, 1280, 720);
-    boardCtx.drawImage(bgCanvas, 0, 0);
-    boardCtx.drawImage(inkCanvas, 0, 0);
-  }
-  function saveInkSnapshot() {
-    try { inkHistory.push(inkCtx.getImageData(0, 0, 1280, 720)); if (inkHistory.length > 20) inkHistory.shift(); } catch (_) {}
-  }
-  function getBoardCoords(e) {
-    const r = boardCanvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) * (boardCanvas.width / r.width), y: (e.clientY - r.top) * (boardCanvas.height / r.height) };
-  }
-  boardCanvas.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); boardCanvas.setPointerCapture(e.pointerId);
-    saveInkSnapshot(); isDrawing = true; lastPt = getBoardCoords(e); drawStroke(lastPt, lastPt);
-  });
-  boardCanvas.addEventListener('pointermove', (e) => {
-    if (!isDrawing) return; e.preventDefault();
-    const pt = getBoardCoords(e); drawStroke(lastPt, pt); lastPt = pt;
-  });
-  boardCanvas.addEventListener('pointerup', () => { isDrawing = false; lastPt = null; });
-  boardCanvas.addEventListener('pointercancel', () => { isDrawing = false; lastPt = null; });
 
-  function drawStroke(from, to) {
-    inkCtx.save(); inkCtx.lineCap = 'round'; inkCtx.lineJoin = 'round';
-    if (boardTool === 'eraser') {
-      inkCtx.globalCompositeOperation = 'destination-out'; inkCtx.lineWidth = boardSize * 5; inkCtx.strokeStyle = 'rgba(0,0,0,1)';
-    } else if (boardTool === 'hilite') {
-      inkCtx.globalCompositeOperation = 'source-over'; inkCtx.globalAlpha = 0.28; inkCtx.lineWidth = boardSize * 4.5; inkCtx.strokeStyle = boardColor;
-    } else {
-      inkCtx.globalCompositeOperation = 'source-over'; inkCtx.globalAlpha = 1; inkCtx.lineWidth = boardSize; inkCtx.strokeStyle = boardColor;
-    }
-    inkCtx.beginPath(); inkCtx.moveTo(from.x, from.y); inkCtx.lineTo(to.x, to.y); inkCtx.stroke();
-    inkCtx.restore(); compositeBoard();
+    const srcW = currentSourceCanvas.width;
+    const srcH = currentSourceCanvas.height;
+    const rotated = (viewerRotation % 180 !== 0);
+    const effW = rotated ? srcH : srcW;
+    const effH = rotated ? srcW : srcH;
+
+    const baseScale = Math.min((viewerCanvas.width - 24) / effW, (viewerCanvas.height - 24) / effH);
+    const drawScale = baseScale * viewerZoom;
+
+    const maxPanX = Math.max(0, (effW * drawScale - viewerCanvas.width) / 2 + 40);
+    const maxPanY = Math.max(0, (effH * drawScale - viewerCanvas.height) / 2 + 40);
+    viewerPanX = Math.max(-maxPanX, Math.min(maxPanX, viewerPanX));
+    viewerPanY = Math.max(-maxPanY, Math.min(maxPanY, viewerPanY));
+
+    viewerCtx.translate(viewerCanvas.width / 2 + viewerPanX, viewerCanvas.height / 2 + viewerPanY);
+    viewerCtx.rotate((viewerRotation * Math.PI) / 180);
+    viewerCtx.imageSmoothingEnabled = true;
+    viewerCtx.imageSmoothingQuality = 'high';
+    viewerCtx.drawImage(currentSourceCanvas, (-srcW * drawScale) / 2, (-srcH * drawScale) / 2, srcW * drawScale, srcH * drawScale);
+    viewerCtx.restore();
   }
 
-  function startBoardShare() {
-    if (!boardCanvas.captureStream) { showToast('Tarayıcı canlı tahta akışını desteklemiyor'); return; }
-    shareMode = 'board';
-    document.getElementById('boardWorkspace').classList.add('active');
-    if (inkHistory.length === 0 && !loadedPdfDoc) drawPaperBackground(); else compositeBoard();
-    boardStreamTrack = boardCanvas.captureStream(25).getVideoTracks()[0];
-    clearInterval(boardKeepAliveTimer);
-    boardKeepAliveTimer = setInterval(() => { if (shareMode === 'board') compositeBoard(); }, 1000);
-    replaceScreenTrackForAll(boardStreamTrack);
-    updateControlButtons();
-    showToast('Canlı PDF ve soru tahtası yayında');
+  function updateViewerNavUI() {
+    document.getElementById('viewerPageText').textContent = `${viewerIndex} / ${viewerTotal}`;
+    document.getElementById('viewerEmptyCta').classList.toggle('hidden', viewerTotal > 0);
+    document.getElementById('viewerSwipeHint').style.display = viewerTotal > 0 ? 'block' : 'none';
+    document.getElementById('stageArrowLeft').style.display = viewerTotal > 1 ? 'flex' : 'none';
+    document.getElementById('stageArrowRight').style.display = viewerTotal > 1 ? 'flex' : 'none';
   }
 
-  function setBoardTool(tool) {
-    boardTool = tool;
-    document.getElementById('toolPenBtn').classList.toggle('active', tool === 'pen');
-    document.getElementById('toolHiliteBtn').classList.toggle('active', tool === 'hilite');
-    document.getElementById('toolEraserBtn').classList.toggle('active', tool === 'eraser');
+  async function showPdfPage(pageNum) {
+    if (!pdfDoc) return;
+    viewerIndex = Math.max(1, Math.min(pdfDoc.numPages, pageNum));
+    viewerTotal = pdfDoc.numPages;
+    const page = await pdfDoc.getPage(viewerIndex);
+    const baseVp = page.getViewport({ scale: 1 });
+    // Yakınlaştırmada bile jilet gibi net metin için yüksek çözünürlükte render al
+    const targetScale = Math.min(3.0, Math.max(1.8, 2200 / Math.max(baseVp.width, baseVp.height)));
+    const vp = page.getViewport({ scale: targetScale });
+    const off = document.createElement('canvas');
+    off.width = Math.floor(vp.width);
+    off.height = Math.floor(vp.height);
+    const offCtx = off.getContext('2d');
+    offCtx.fillStyle = '#ffffff';
+    offCtx.fillRect(0, 0, off.width, off.height);
+    await page.render({ canvasContext: offCtx, viewport: vp }).promise;
+
+    currentSourceCanvas = off;
+    viewerRotation = 0;
+    resetViewerTransform();
+    updateViewerNavUI();
+    drawViewerFrame();
   }
-  document.getElementById('toolPenBtn').addEventListener('click', () => setBoardTool('pen'));
-  document.getElementById('toolHiliteBtn').addEventListener('click', () => setBoardTool('hilite'));
-  document.getElementById('toolEraserBtn').addEventListener('click', () => setBoardTool('eraser'));
-  document.querySelectorAll('.color-dot').forEach(btn => {
-    btn.addEventListener('click', () => {
-      boardColor = btn.dataset.color;
-      document.querySelectorAll('.color-dot').forEach(b => b.classList.toggle('active', b === btn));
-      if (boardTool === 'eraser') setBoardTool('pen');
-    });
-  });
-  document.getElementById('brushSizeSel').addEventListener('change', (e) => { boardSize = Number(e.target.value); });
-  document.getElementById('boardUndoBtn').addEventListener('click', () => {
-    if (!inkHistory.length) return; inkCtx.putImageData(inkHistory.pop(), 0, 0); compositeBoard();
-  });
-  document.getElementById('boardClearInkBtn').addEventListener('click', () => {
-    saveInkSnapshot(); inkCtx.clearRect(0, 0, 1280, 720); compositeBoard();
-  });
-  document.getElementById('boardBgCycleBtn').addEventListener('click', () => {
-    loadedPdfDoc = null; document.getElementById('pdfNavBox').classList.remove('active');
-    boardBgType = (boardBgType + 1) % 3; drawPaperBackground();
-  });
-  document.getElementById('boardStopBtn').addEventListener('click', stopAllSharing);
 
-  document.getElementById('boardLoadImgBtn').addEventListener('click', () => document.getElementById('imgFileInput').click());
-  document.getElementById('imgFileInput').addEventListener('change', (e) => {
-    const file = e.target.files?.[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        loadedPdfDoc = null; document.getElementById('pdfNavBox').classList.remove('active');
-        bgCtx.fillStyle = '#0f172a'; bgCtx.fillRect(0, 0, 1280, 720);
-        const scale = Math.min(1260 / img.width, 700 / img.height);
-        const w = img.width * scale, h = img.height * scale;
-        bgCtx.drawImage(img, (1280 - w) / 2, (720 - h) / 2, w, h);
-        inkCtx.clearRect(0, 0, 1280, 720); inkHistory = []; compositeBoard();
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file); e.target.value = '';
-  });
+  function showPhotoAt(index1Based) {
+    if (!photoItems.length) return;
+    viewerIndex = Math.max(1, Math.min(photoItems.length, index1Based));
+    viewerTotal = photoItems.length;
+    const img = photoItems[viewerIndex - 1];
+    const off = document.createElement('canvas');
+    off.width = img.naturalWidth || img.width;
+    off.height = img.naturalHeight || img.height;
+    off.getContext('2d').drawImage(img, 0, 0);
 
-  document.getElementById('boardLoadPdfBtn').addEventListener('click', () => document.getElementById('pdfFileInput').click());
+    currentSourceCanvas = off;
+    viewerRotation = 0;
+    resetViewerTransform();
+    updateViewerNavUI();
+    drawViewerFrame();
+  }
+
+  function goViewerNext() {
+    if (viewerSourceType === 'pdf' && pdfDoc && viewerIndex < pdfDoc.numPages) showPdfPage(viewerIndex + 1);
+    else if (viewerSourceType === 'photos' && viewerIndex < photoItems.length) showPhotoAt(viewerIndex + 1);
+  }
+  function goViewerPrev() {
+    if (viewerSourceType === 'pdf' && pdfDoc && viewerIndex > 1) showPdfPage(viewerIndex - 1);
+    else if (viewerSourceType === 'photos' && viewerIndex > 1) showPhotoAt(viewerIndex - 1);
+  }
+
+  function setViewerZoom(newZoom) {
+    viewerZoom = Math.max(1, Math.min(3.5, Math.round(newZoom * 100) / 100));
+    if (viewerZoom === 1) { viewerPanX = 0; viewerPanY = 0; }
+    document.getElementById('viewerZoomLabel').textContent = Math.round(viewerZoom * 100) + '%';
+    drawViewerFrame();
+  }
+
+  // PDF Dosyası Yükle
+  document.getElementById('viewerOpenPdfBtn').addEventListener('click', () => document.getElementById('pdfFileInput').click());
   document.getElementById('pdfFileInput').addEventListener('change', async (e) => {
     const file = e.target.files?.[0]; if (!file) return;
     if (!window.pdfjsLib) { showToast('PDF motoru yüklenemedi'); return; }
-    showToast('PDF hazırlanıyor...');
+    showToast('HD PDF hazırlanıyor...');
     try {
-      loadedPdfDoc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-      currentPdfPage = 1; document.getElementById('pdfNavBox').classList.add('active');
-      await renderPdfPageToBoard(1);
+      pdfDoc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      photoItems = [];
+      viewerSourceType = 'pdf';
+      await showPdfPage(1);
+      updateMyPresence();
+      showToast(`PDF yayında (${pdfDoc.numPages} sayfa)`);
     } catch (_) { showToast('PDF açılamadı'); }
     e.target.value = '';
   });
 
-  async function renderPdfPageToBoard(pageNum) {
-    if (!loadedPdfDoc) return;
-    const page = await loadedPdfDoc.getPage(pageNum);
-    const baseVp = page.getViewport({ scale: 1 });
-    const vp = page.getViewport({ scale: Math.min(1250 / baseVp.width, 700 / baseVp.height) });
-    const tmp = document.createElement('canvas');
-    tmp.width = Math.floor(vp.width); tmp.height = Math.floor(vp.height);
-    await page.render({ canvasContext: tmp.getContext('2d'), viewport: vp }).promise;
-    bgCtx.fillStyle = '#1e293b'; bgCtx.fillRect(0, 0, 1280, 720);
-    bgCtx.drawImage(tmp, (1280 - tmp.width) / 2, (720 - tmp.height) / 2);
-    inkCtx.clearRect(0, 0, 1280, 720); inkHistory = [];
-    document.getElementById('pdfPageInfo').textContent = `${pageNum}/${loadedPdfDoc.numPages}`;
-    compositeBoard();
-  }
-  document.getElementById('pdfPrevBtn').addEventListener('click', () => { if (loadedPdfDoc && currentPdfPage > 1) renderPdfPageToBoard(--currentPdfPage); });
-  document.getElementById('pdfNextBtn').addEventListener('click', () => { if (loadedPdfDoc && currentPdfPage < loadedPdfDoc.numPages) renderPdfPageToBoard(++currentPdfPage); });
+  // Tek veya Çoklu Fotoğraf Yükle
+  document.getElementById('viewerOpenPhotosBtn').addEventListener('click', () => document.getElementById('photoFileInput').click());
+  document.getElementById('photoFileInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    showToast('Görseller hazırlanıyor...');
+    try {
+      const loaded = await Promise.all(files.map(f => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(f);
+      })));
+      pdfDoc = null;
+      photoItems = loaded;
+      viewerSourceType = 'photos';
+      showPhotoAt(1);
+      updateMyPresence();
+      showToast(`${loaded.length} görsel HD yayında`);
+    } catch (_) { showToast('Görsel yüklenemedi'); }
+    e.target.value = '';
+  });
 
-  // --- FIREBASE ÇOKLU ODA & ÇİFT KANALLI WEBRTC ---
+  // Dokunmatik Kaydırma (Swipe) + Yakınlaştırmada Sürükleme (Pan) + Çift Dokunma Zoom
+  let ptrDown = false, ptrStartX = 0, ptrStartY = 0, panStartX = 0, panStartY = 0, lastTapAt = 0;
+
+  viewerStage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const now = Date.now();
+    if (now - lastTapAt < 280) {
+      setViewerZoom(viewerZoom > 1.1 ? 1 : 1.85);
+      lastTapAt = 0;
+      return;
+    }
+    lastTapAt = now;
+    ptrDown = true;
+    ptrStartX = e.clientX; ptrStartY = e.clientY;
+    panStartX = viewerPanX; panStartY = viewerPanY;
+    viewerStage.setPointerCapture(e.pointerId);
+  });
+
+  viewerStage.addEventListener('pointermove', (e) => {
+    if (!ptrDown) return;
+    if (viewerZoom > 1) {
+      const rect = viewerCanvas.getBoundingClientRect();
+      const ratioX = viewerCanvas.width / Math.max(1, rect.width);
+      const ratioY = viewerCanvas.height / Math.max(1, rect.height);
+      viewerPanX = panStartX + (e.clientX - ptrStartX) * ratioX;
+      viewerPanY = panStartY + (e.clientY - ptrStartY) * ratioY;
+      drawViewerFrame();
+    }
+  });
+
+  viewerStage.addEventListener('pointerup', (e) => {
+    if (!ptrDown) return;
+    ptrDown = false;
+    if (viewerZoom === 1) {
+      const dx = e.clientX - ptrStartX;
+      const dy = Math.abs(e.clientY - ptrStartY);
+      if (Math.abs(dx) > 55 && Math.abs(dx) > dy * 1.2) {
+        if (dx < 0) goViewerNext(); else goViewerPrev();
+      }
+    }
+  });
+  viewerStage.addEventListener('pointercancel', () => { ptrDown = false; });
+
+  viewerStage.addEventListener('wheel', (e) => {
+    if (shareMode !== 'viewer' || !currentSourceCanvas) return;
+    e.preventDefault();
+    setViewerZoom(viewerZoom + (e.deltaY < 0 ? 0.2 : -0.2));
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (shareMode !== 'viewer') return;
+    if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight') goViewerNext();
+    if (e.key === 'ArrowLeft') goViewerPrev();
+  });
+
+  document.getElementById('optNativeScreenBtn').addEventListener('click', startNativeScreenShare);
+  document.getElementById('optPdfShareBtn').addEventListener('click', () => startViewerPresentation('pdf'));
+  document.getElementById('optPhotoShareBtn').addEventListener('click', () => startViewerPresentation('photo'));
+  document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.remove('active'));
+  document.getElementById('viewerPrevBtn').addEventListener('click', goViewerPrev);
+  document.getElementById('viewerNextBtn').addEventListener('click', goViewerNext);
+  document.getElementById('stageArrowLeft').addEventListener('click', goViewerPrev);
+  document.getElementById('stageArrowRight').addEventListener('click', goViewerNext);
+  document.getElementById('viewerZoomInBtn').addEventListener('click', () => setViewerZoom(viewerZoom + 0.25));
+  document.getElementById('viewerZoomOutBtn').addEventListener('click', () => setViewerZoom(viewerZoom - 0.25));
+  document.getElementById('viewerFitBtn').addEventListener('click', () => { resetViewerTransform(); drawViewerFrame(); });
+  document.getElementById('viewerRotateBtn').addEventListener('click', () => { viewerRotation = (viewerRotation + 90) % 360; drawViewerFrame(); });
+  document.getElementById('viewerStopBtn').addEventListener('click', stopAllSharing);
+
+  // ============================================================
+  // 5. FIREBASE ÇOKLU ODA & ÇİFT KANALLI WEBRTC
+  // ============================================================
   let roomRefs = [];
   function updateMyPresence() {
-    if (!currentRoom) return;
+    if (!currentRoom || !authUser) return;
+    const shareLbl = shareMode === 'viewer' ? (viewerSourceType === 'photos' ? 'Fotoğraf' : 'PDF Sunumu') : 'Ekran';
     db.ref(`rooms/${currentRoom}/peers/${myPeerId}`).set({
-      name: myName, camOn: camEnabled, micOn: micEnabled,
-      sharing: shareMode !== 'none', shareLabel: shareMode === 'board' ? 'Tahta / PDF' : 'Ekran',
+      name: authUser.displayName,
+      camOn: camEnabled,
+      micOn: micEnabled,
+      sharing: shareMode !== 'none',
+      shareLabel: shareLbl,
       joinedAt: firebase.database.ServerValue.TIMESTAMP
     });
   }
@@ -1487,7 +2299,7 @@
     document.getElementById('chatList').innerHTML = '';
     chatRef.on('child_added', (snap) => {
       const msg = snap.val(); if (!msg) return;
-      appendChatMessage(msg);
+      appendRoomChatMessage(msg);
       if (msg.senderId !== myPeerId && (!panelOpen || activeTab !== 'chatTab')) { unreadChats++; updateChatBadge(); }
     });
 
@@ -1575,18 +2387,19 @@
   }
   function updatePeerCount() { document.getElementById('peerCountText').textContent = 1 + Object.keys(peers).length; }
 
-  // --- KAMERA & PAYLAŞIM IZGARASI ---
+  // --- KAMERA & SUNUM IZGARASI ---
   function renderVideoGrid() {
     const grid = document.getElementById('videoGrid');
-    const boardActive = shareMode === 'board';
+    const viewerActive = shareMode === 'viewer';
+    const myDisplay = authUser ? authUser.displayName : 'Sen';
     const items = [{
-      key: 'local_cam', name: myName + ' (Sen)', camOn: camEnabled, micOn: micEnabled,
+      key: 'local_cam', name: myDisplay + ' (Sen)', camOn: camEnabled, micOn: micEnabled,
       isScreen: false, isLocal: true, stream: (camEnabled && localCamTrack) ? new MediaStream([localCamTrack]) : null, statusTag: ''
     }];
 
     if (shareMode === 'screen' && screenVideoTrack) {
       items.push({
-        key: 'local_screen', name: myName + ' • Ekran', camOn: true, micOn: micEnabled,
+        key: 'local_screen', name: myDisplay + ' • Ekran', camOn: true, micOn: micEnabled,
         isScreen: true, isLocal: true, stream: new MediaStream([screenVideoTrack]), statusTag: 'Canlı'
       });
     }
@@ -1605,9 +2418,9 @@
       }
     });
 
-    if (boardActive) {
+    if (viewerActive) {
       grid.className = '';
-      grid.style.flex = '0 0 112px'; grid.style.display = 'flex'; grid.style.overflowX = 'auto';
+      grid.style.flex = '0 0 110px'; grid.style.display = 'flex'; grid.style.overflowX = 'auto';
       grid.innerHTML = '';
       items.forEach(item => {
         const tile = buildTileEl(item);
@@ -1636,7 +2449,7 @@
     const tile = document.createElement('div');
     tile.className = 'video-tile' + (!item.camOn ? ' cam-off' : '') + (item.isScreen ? ' screen-tile' : '') +
       (item.isLocal && !item.isScreen && facingMode === 'user' ? ' mirror' : '') + (pinnedTileKey === item.key ? ' pinned' : '');
-    tile.onclick = () => { if (shareMode === 'board') return; pinnedTileKey = (pinnedTileKey === item.key) ? null : item.key; renderVideoGrid(); };
+    tile.onclick = () => { if (shareMode === 'viewer') return; pinnedTileKey = (pinnedTileKey === item.key) ? null : item.key; renderVideoGrid(); };
 
     const video = document.createElement('video');
     video.autoplay = true; video.playsInline = true; video.muted = true;
@@ -1663,10 +2476,7 @@
   function renderPeerMixer() {
     const container = document.getElementById('peerMixerContainer');
     const list = Object.values(peers);
-    if (!list.length) {
-      container.innerHTML = '<div style="font-size:12px;color:var(--muted);">Odada başka katılımcı yok.</div>';
-      return;
-    }
+    if (!list.length) { container.innerHTML = '<div style="font-size:12px;color:var(--muted);">Odada başka katılımcı yok.</div>'; return; }
     container.innerHTML = '';
     list.forEach(p => {
       const row = document.createElement('div'); row.className = 'mixer-row';
@@ -1682,7 +2492,7 @@
     });
   }
 
-  // --- ALT BUTONLAR ---
+  // --- ODA KONTROL BUTONLARI ---
   function updateControlButtons() {
     const mBtn = document.getElementById('micBtn');
     mBtn.className = 'ctrl-btn ' + (micEnabled ? 'active' : 'off');
@@ -1694,17 +2504,32 @@
 
     const sBtn = document.getElementById('screenBtn');
     sBtn.className = 'ctrl-btn ' + (shareMode !== 'none' ? 'green-on' : '');
-    sBtn.innerHTML = (shareMode === 'board' ? ICONS.board : ICONS.screen) + `<span class="ctrl-lbl">${shareMode !== 'none' ? 'Paylaşımı Durdur' : 'Paylaş'}</span>`;
+    sBtn.innerHTML = (shareMode === 'viewer' ? ICONS.doc : ICONS.screen) + `<span class="ctrl-lbl">${shareMode !== 'none' ? 'Paylaşımı Durdur' : 'Paylaş'}</span>`;
   }
 
   document.getElementById('micBtn').addEventListener('click', async () => { if (micEnabled) stopMic(); else await startMic(); updateControlButtons(); renderVideoGrid(); });
   document.getElementById('camBtn').addEventListener('click', async () => { if (camEnabled) stopCamera(); else await startCamera(); updateControlButtons(); renderVideoGrid(); });
   document.getElementById('flipCamBtn').addEventListener('click', async () => { facingMode = facingMode === 'user' ? 'environment' : 'user'; if (camEnabled) await startCamera(); renderVideoGrid(); });
   document.getElementById('screenBtn').addEventListener('click', openSharePicker);
-  document.getElementById('copyRoomBtn').addEventListener('click', () => { if (currentRoom) { navigator.clipboard?.writeText(currentRoom).catch(() => {}); showToast('Oda kodu kopyalandı: ' + currentRoom); } });
-  document.getElementById('btSafeToggle').addEventListener('change', (e) => { btSafeMode = e.target.checked; });
-  document.getElementById('leaveBtn').addEventListener('click', leaveRoom);
+  document.getElementById('copyRoomBtn').addEventListener('click', () => { if (currentRoom) copyText(currentRoom, 'Oda kodu kopyalandı: ' + currentRoom); });
+  document.getElementById('copyInviteLinkBtn').addEventListener('click', () => {
+    if (!currentRoom) return;
+    const url = getInviteUrl(currentRoom);
+    if (navigator.share) {
+      navigator.share({ title: 'MuzikSohbet Çalışma Toplantısı', text: `Oda ${currentRoom} toplantısına katıl:`, url }).catch(() => copyText(url, 'Davet bağlantısı kopyalandı'));
+    } else {
+      copyText(url, 'Davet bağlantısı kopyalandı');
+    }
+  });
+  document.querySelectorAll('.btSafeSync').forEach(cb => cb.addEventListener('change', (e) => {
+    btSafeMode = e.target.checked;
+    document.querySelectorAll('.btSafeSync').forEach(x => { x.checked = btSafeMode; });
+  }));
+  document.getElementById('topSettingsBtn').addEventListener('click', () => { renderPeerMixer(); document.getElementById('settingsModal').classList.add('active'); });
+  document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('active'));
+  ['shareModal', 'settingsModal'].forEach(id => document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) document.getElementById(id).classList.remove('active'); }));
 
+  document.getElementById('leaveBtn').addEventListener('click', leaveRoom);
   function leaveRoom() {
     clearInterval(timerInterval);
     stopAllSharing();
@@ -1720,16 +2545,15 @@
     currentRoom = null; pinnedTileKey = null;
     closePanel();
     document.getElementById('roomView').style.display = 'none';
-    document.getElementById('lobbyView').style.display = 'flex';
+    document.getElementById('dashboardView').style.display = 'flex';
+    renderReport();
   }
 
-  // --- YAN PANEL YÖNETİMİ (MEET DÜZENİ) ---
+  // --- YAN PANEL ---
   const TAB_TITLES = { timerTab: 'Çalışma Sayacı', reportTab: 'Çalışma Raporu', chatTab: 'Oda Sohbeti', musicTab: 'Spotify' };
-
   function openOrToggleTab(tabId) {
     if (panelOpen && activeTab === tabId) { closePanel(); return; }
-    panelOpen = true;
-    activeTab = tabId;
+    panelOpen = true; activeTab = tabId;
     document.getElementById('sidePanel').classList.remove('hidden');
     document.getElementById('panelTitleText').textContent = TAB_TITLES[tabId] || '';
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
@@ -1748,12 +2572,11 @@
       b.style.display = unreadChats > 0 ? 'flex' : 'none';
     });
   }
-
   document.querySelectorAll('[data-open-tab]').forEach(btn => btn.addEventListener('click', () => openOrToggleTab(btn.dataset.openTab)));
   document.getElementById('miniTimerPill').addEventListener('click', () => openOrToggleTab('timerTab'));
   document.getElementById('closePanelBtn').addEventListener('click', closePanel);
 
-  // --- ORTAK & BİREYSEL SAYAÇ ---
+  // --- SAYAÇ & HESAP SENKRONİZELİ RAPOR ---
   function getActiveTimerObj() { return timerMode === 'shared' ? sharedTimer : soloTimer; }
   function saveTimerState(newState) {
     if (timerMode === 'shared') { sharedTimer = { ...sharedTimer, ...newState }; if (currentRoom) db.ref(`rooms/${currentRoom}/timer`).set(sharedTimer); }
@@ -1773,7 +2596,7 @@
     if (isStudyEnd) {
       addStudyLog(t.studyMin, modeName === 'shared' ? 'Ortak' : 'Bireysel');
       showToast(`${t.studyMin} dk çalışma tamamlandı — ${t.breakMin} dk mola`);
-      sendNotification('Çalışma Bloğu Bitti', `${t.studyMin} dk kaydedildi. Mola zamanı.`);
+      sendNotification('Çalışma Bloğu Bitti', `${t.studyMin} dk hesabına kaydedildi. Mola zamanı.`);
     } else {
       showToast('Mola tamamlandı, yeni çalışma turuna hazırsın');
       sendNotification('Mola Bitti', 'Yeni çalışma turunu başlatabilirsin.');
@@ -1821,64 +2644,82 @@
     const elapsedMin = Math.floor((t.studyMin * 60 - getRemainingSec(t)) / 60);
     if (elapsedMin < 1) { showToast('Kaydetmek için en az 1 dakika geçmiş olmalı'); return; }
     addStudyLog(elapsedMin, timerMode === 'shared' ? 'Ortak' : 'Bireysel');
-    showToast(`${elapsedMin} dk raporuna eklendi`);
+    showToast(`${elapsedMin} dk raporuna kaydedildi`);
   });
 
-  // --- ÇALIŞMA RAPORU ---
-  function getLogs() { try { return JSON.parse(localStorage.getItem('ms_study_logs') || '[]'); } catch (_) { return []; } }
   function addStudyLog(minutes, modeLabel) {
-    const logs = getLogs(), now = new Date();
-    logs.unshift({ id: Date.now(), dateKey: now.toISOString().slice(0, 10), timeStr: now.toTimeString().slice(0, 5), minutes, mode: modeLabel });
-    localStorage.setItem('ms_study_logs', JSON.stringify(logs.slice(0, 200)));
+    const now = new Date();
+    studyLogs.unshift({ id: Date.now(), dateKey: now.toISOString().slice(0, 10), timeStr: now.toTimeString().slice(0, 5), minutes, mode: modeLabel });
+    studyLogs = studyLogs.slice(0, 200);
+    if (authUser) {
+      localStorage.setItem('ms_logs_' + authUser.username, JSON.stringify(studyLogs));
+      db.ref(`accounts/${authUser.username}/studyLogs`).set(studyLogs).catch(() => {});
+    }
     renderReport();
   }
+
   function renderReport() {
-    const logs = getLogs(), todayKey = new Date().toISOString().slice(0, 10);
-    const todayLogs = logs.filter(l => l.dateKey === todayKey);
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const todayLogs = studyLogs.filter(l => l.dateKey === todayKey);
     const todayMin = todayLogs.reduce((a, b) => a + b.minutes, 0);
     const days = [], dayNames = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
     let weekMin = 0;
     for (let i = 6; i >= 0; i--) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const k = d.toISOString().slice(0, 10);
-      const sum = logs.filter(l => l.dateKey === k).reduce((a, b) => a + b.minutes, 0);
+      const sum = studyLogs.filter(l => l.dateKey === k).reduce((a, b) => a + b.minutes, 0);
       weekMin += sum; days.push({ label: dayNames[d.getDay()], sum, isToday: i === 0 });
     }
-    document.getElementById('statTodayTime').textContent = formatDurationTr(todayMin);
-    document.getElementById('statTodayBlocks').textContent = String(todayLogs.length);
-    document.getElementById('statWeekTime').textContent = formatDurationTr(weekMin);
+
+    const tStr = formatDurationTr(todayMin), wStr = formatDurationTr(weekMin), bStr = String(todayLogs.length);
+    document.querySelectorAll('.reportTodaySync').forEach(el => { el.textContent = tStr; });
+    document.querySelectorAll('.reportBlocksSync').forEach(el => { el.textContent = bStr; });
+    document.querySelectorAll('.reportWeekSync').forEach(el => { el.textContent = wStr; });
+    document.getElementById('miniStatToday').textContent = tStr;
+    document.getElementById('miniStatBlocks').textContent = bStr;
+    document.getElementById('miniStatWeek').textContent = wStr;
+
     const maxDay = Math.max(30, ...days.map(d => d.sum));
-    document.getElementById('weeklyChart').innerHTML = days.map(d => `
+    const chartHtml = days.map(d => `
       <div class="chart-col">
         <div class="chart-min">${d.sum > 0 ? d.sum : ''}</div>
         <div class="chart-bar ${d.isToday ? 'today' : ''}" style="height:${Math.max(4, Math.round((d.sum / maxDay) * 100))}%"></div>
         <div class="chart-day">${d.label}</div>
       </div>`).join('');
-    const listEl = document.getElementById('reportLogList');
-    listEl.innerHTML = !logs.length
-      ? '<div style="font-size:12px;color:var(--muted);">Henüz tamamlanan çalışma kaydı yok.</div>'
-      : logs.slice(0, 15).map(l => `<div class="log-item"><div><strong>${l.minutes} dk</strong> <span style="color:var(--muted);">• ${l.mode}</span></div><div style="color:var(--muted);">${l.dateKey.slice(5)} ${l.timeStr}</div></div>`).join('');
-  }
-  document.getElementById('clearReportBtn').addEventListener('click', () => {
-    if (confirm('Tüm çalışma geçmişini silmek istiyor musun?')) { localStorage.removeItem('ms_study_logs'); renderReport(); }
-  });
+    document.querySelectorAll('.reportChartSync').forEach(el => { el.innerHTML = chartHtml; });
 
-  // --- SOHBET ---
+    const listHtml = !studyLogs.length
+      ? '<div style="font-size:12px;color:var(--muted);">Henüz tamamlanan çalışma kaydı yok.</div>'
+      : studyLogs.slice(0, 20).map(l => `<div class="log-item"><div><strong>${l.minutes} dk</strong> <span style="color:var(--muted);">• ${escapeHtml(l.mode)}</span></div><div style="color:var(--muted);">${escapeHtml(l.dateKey.slice(5))} ${escapeHtml(l.timeStr)}</div></div>`).join('');
+    document.querySelectorAll('.reportLogSync').forEach(el => { el.innerHTML = listHtml; });
+  }
+
+  document.querySelectorAll('.clearReportSync').forEach(btn => btn.addEventListener('click', () => {
+    if (!confirm('Tüm çalışma geçmişini silmek istiyor musun?')) return;
+    studyLogs = [];
+    if (authUser) {
+      localStorage.removeItem('ms_logs_' + authUser.username);
+      db.ref(`accounts/${authUser.username}/studyLogs`).remove().catch(() => {});
+    }
+    renderReport();
+  }));
+
+  // --- ODA SOHBETİ ---
   document.getElementById('chatForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = document.getElementById('chatInput'), txt = inp.value.trim();
-    if (!txt || !currentRoom) return;
-    db.ref(`rooms/${currentRoom}/chat`).push({ senderId: myPeerId, senderName: myName, text: txt, time: new Date().toTimeString().slice(0, 5) });
+    if (!txt || !currentRoom || !authUser) return;
+    db.ref(`rooms/${currentRoom}/chat`).push({ senderId: myPeerId, senderName: authUser.displayName, text: txt, time: new Date().toTimeString().slice(0, 5) });
     inp.value = '';
   });
-  function appendChatMessage(msg) {
+  function appendRoomChatMessage(msg) {
     const list = document.getElementById('chatList'), div = document.createElement('div');
     div.className = 'chat-msg' + (msg.senderId === myPeerId ? ' mine' : '');
     div.innerHTML = `<div class="chat-meta">${escapeHtml(msg.senderName)} • ${escapeHtml(msg.time || '')}</div><div class="chat-text">${linkify(msg.text)}</div>`;
     list.appendChild(div); list.scrollTop = list.scrollHeight;
   }
 
-  // --- SADELEŞTİRİLMİŞ GÖMÜLÜ SPOTIFY OYNATICI ---
+  // --- SADE GÖMÜLÜ SPOTIFY OYNATICI ---
   function parseSpotifyLink(raw) {
     const uriMatch = raw.match(/spotify:(track|playlist|album|episode):([a-zA-Z0-9]+)/);
     if (uriMatch) return { type: uriMatch[1], id: uriMatch[2] };
@@ -1900,31 +2741,18 @@
     const sel = document.getElementById('spPlaylistSelect');
     const saved = (() => { try { return JSON.parse(localStorage.getItem('ms_saved_embeds') || '[]'); } catch (_) { return []; } })();
     let html = '';
-
     if (userPlaylists.length) {
       html += '<optgroup label="Spotify Çalma Listelerim">';
-      userPlaylists.forEach(p => {
-        const val = `${p.type}:${p.id}`;
-        const isSel = currentEmbed.type === p.type && currentEmbed.id === p.id;
-        html += `<option value="${val}" ${isSel ? 'selected' : ''}>${escapeHtml(p.name)}</option>`;
-      });
+      userPlaylists.forEach(p => { html += `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`; });
       html += '</optgroup>';
     }
     if (saved.length) {
       html += '<optgroup label="Eklenen Bağlantılar">';
-      saved.forEach(p => {
-        const val = `${p.type}:${p.id}`;
-        const isSel = currentEmbed.type === p.type && currentEmbed.id === p.id;
-        html += `<option value="${val}" ${isSel ? 'selected' : ''}>${escapeHtml(p.name)}</option>`;
-      });
+      saved.forEach(p => { html += `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`; });
       html += '</optgroup>';
     }
     html += '<optgroup label="Odak & Çalışma Listeleri">';
-    DEFAULT_PLAYLISTS.forEach(p => {
-      const val = `${p.type}:${p.id}`;
-      const isSel = currentEmbed.type === p.type && currentEmbed.id === p.id;
-      html += `<option value="${val}" ${isSel ? 'selected' : ''}>${escapeHtml(p.name)}</option>`;
-    });
+    DEFAULT_PLAYLISTS.forEach(p => { html += `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`; });
     html += '</optgroup>';
     sel.innerHTML = html;
 
@@ -1940,23 +2768,17 @@
     if (type && id) loadSpotifyEmbed({ type, id, name });
   });
 
-  // Spotify PKCE Bağlantısı (Yalnızca çalma listelerini ve aramayı çekmek için — görüşmeden atmaz)
   async function startSpotifyLogin() {
-    if (currentRoom) {
-      localStorage.setItem('ms_rejoin_state', JSON.stringify({ room: currentRoom, cam: camEnabled, mic: micEnabled, ts: Date.now() }));
-    }
+    if (currentRoom) localStorage.setItem('ms_rejoin_state', JSON.stringify({ room: currentRoom, cam: camEnabled, mic: micEnabled, ts: Date.now() }));
     const arr = new Uint8Array(32); crypto.getRandomValues(arr);
     const verifier = btoa(String.fromCharCode(...arr)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     localStorage.setItem('ms_sp_verifier', verifier);
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
-    const params = new URLSearchParams({
-      client_id: SPOTIFY_CLIENT_ID, response_type: 'code', redirect_uri: REDIRECT_URI,
+    const authUrl = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+      client_id: SPOTIFY_CLIENT_ID, response_type: 'code', redirect_uri: BASE_URL,
       code_challenge_method: 'S256', code_challenge: challenge, scope: SPOTIFY_SCOPES
-    });
-    const authUrl = 'https://accounts.spotify.com/authorize?' + params.toString();
-
+    }).toString();
     if (currentRoom) {
       const pop = window.open(authUrl, 'spotifyAuthPopup', 'width=460,height=660');
       if (pop && !pop.closed) { showToast('Spotify giriş penceresi açıldı'); return; }
@@ -1973,18 +2795,15 @@
       });
       const data = await res.json();
       if (data.access_token) {
-        spotifyToken = data.access_token;
-        spotifyExpiry = Date.now() + ((data.expires_in || 3600) - 60) * 1000;
-        localStorage.setItem('ms_sp_token', spotifyToken);
-        localStorage.setItem('ms_sp_exp', String(spotifyExpiry));
+        spotifyToken = data.access_token; spotifyExpiry = Date.now() + ((data.expires_in || 3600) - 60) * 1000;
+        localStorage.setItem('ms_sp_token', spotifyToken); localStorage.setItem('ms_sp_exp', String(spotifyExpiry));
         if (data.refresh_token) { spotifyRefresh = data.refresh_token; localStorage.setItem('ms_sp_refresh', spotifyRefresh); }
         return true;
       }
     } catch (_) {}
     spotifyToken = null; spotifyRefresh = null;
     localStorage.removeItem('ms_sp_token'); localStorage.removeItem('ms_sp_refresh'); localStorage.removeItem('ms_sp_exp');
-    renderPlaylistDropdown();
-    return false;
+    renderPlaylistDropdown(); return false;
   }
 
   async function getValidSpotifyToken() {
@@ -1998,9 +2817,7 @@
     if (!token) { renderPlaylistDropdown(); return; }
     try {
       let res = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', { headers: { Authorization: 'Bearer ' + token } });
-      if (res.status === 401 && await refreshSpotifyToken()) {
-        res = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', { headers: { Authorization: 'Bearer ' + spotifyToken } });
-      }
+      if (res.status === 401 && await refreshSpotifyToken()) res = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', { headers: { Authorization: 'Bearer ' + spotifyToken } });
       if (!res.ok) return;
       const data = await res.json();
       userPlaylists = (data.items || []).filter(Boolean).map(p => ({ type: 'playlist', id: p.id, name: p.name || 'Liste' }));
@@ -2013,15 +2830,11 @@
     else startSpotifyLogin();
   });
 
-  // Arama veya Link Yapıştırma
   document.getElementById('spSearchForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const inp = document.getElementById('spSearchInput');
-    const q = inp.value.trim();
-    const drop = document.getElementById('spSearchDropdown');
+    const inp = document.getElementById('spSearchInput'), q = inp.value.trim(), drop = document.getElementById('spSearchDropdown');
     if (!q) return;
 
-    // 1) Doğrudan Spotify Linki yapıştırıldıysa anında oynatıcıya yükle
     const parsed = parseSpotifyLink(q);
     if (parsed) {
       drop.classList.remove('active');
@@ -2034,67 +2847,34 @@
           renderPlaylistDropdown();
         }
       }
-      loadSpotifyEmbed(item);
-      inp.value = '';
-      showToast('Gömülü oynatıcıda açıldı');
-      return;
+      loadSpotifyEmbed(item); inp.value = ''; showToast('Gömülü oynatıcıda açıldı'); return;
     }
 
-    // 2) Metin araması
     const token = await getValidSpotifyToken();
     if (!token) {
-      drop.innerHTML = `
-        <div class="sp-res-head"><span>Arama için Spotify bağlantısı gerekir</span><button onclick="document.getElementById('spSearchDropdown').classList.remove('active')" style="background:transparent;color:var(--muted);font-weight:700;">✕</button></div>
-        <div style="padding:6px;font-size:12px;color:var(--muted);line-height:1.45;">İsimle arama yapmak ve listelerini görmek için Spotify'a bağlan veya doğrudan bir Spotify linki yapıştır.</div>
-        <button onclick="startSpotifyLogin()" class="btn-primary btn-green" style="margin-top:6px;padding:9px;" type="button">Spotify'ı Bağla</button>`;
-      drop.classList.add('active');
-      return;
+      drop.innerHTML = `<div class="sp-res-head"><span>Arama için Spotify bağlantısı gerekir</span><button onclick="document.getElementById('spSearchDropdown').classList.remove('active')" style="background:transparent;color:var(--muted);font-weight:700;">✕</button></div><div style="padding:6px;font-size:12px;color:var(--muted);">İsimle arama yapmak için Spotify'a bağlan veya doğrudan bir Spotify linki yapıştır.</div><button onclick="startSpotifyLogin()" class="btn-primary btn-green" style="width:100%;margin-top:6px;padding:8px;" type="button">Spotify'ı Bağla</button>`;
+      drop.classList.add('active'); return;
     }
 
     drop.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Aranıyor...</div>';
     drop.classList.add('active');
     try {
-      const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track,playlist&limit=6`, {
-        headers: { Authorization: 'Bearer ' + token }
-      });
+      const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track,playlist&limit=6`, { headers: { Authorization: 'Bearer ' + token } });
       if (!res.ok) { drop.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Arama yapılamadı.</div>'; return; }
       const data = await res.json();
-      const tracks = (data.tracks?.items || []).filter(Boolean).map(t => ({
-        type: 'track', id: t.id, name: t.name,
-        sub: (t.artists || []).map(a => a.name).join(', '),
-        img: t.album?.images?.[t.album.images.length - 1]?.url || ''
-      }));
-      const lists = (data.playlists?.items || []).filter(Boolean).map(p => ({
-        type: 'playlist', id: p.id, name: p.name,
-        sub: (p.owner?.display_name || 'Playlist'),
-        img: p.images?.[0]?.url || ''
-      }));
+      const tracks = (data.tracks?.items || []).filter(Boolean).map(t => ({ type: 'track', id: t.id, name: t.name, sub: (t.artists || []).map(a => a.name).join(', '), img: t.album?.images?.[t.album.images.length - 1]?.url || '' }));
+      const lists = (data.playlists?.items || []).filter(Boolean).map(p => ({ type: 'playlist', id: p.id, name: p.name, sub: (p.owner?.display_name || 'Playlist'), img: p.images?.[0]?.url || '' }));
       const all = [...lists.slice(0, 4), ...tracks.slice(0, 6)];
 
       drop.innerHTML = `<div class="sp-res-head"><span>Sonuçlar (${all.length})</span><button onclick="document.getElementById('spSearchDropdown').classList.remove('active')" style="background:transparent;color:var(--muted);font-weight:700;">Kapat ✕</button></div>`;
-      if (!all.length) {
-        drop.innerHTML += '<div style="padding:8px;font-size:12px;color:var(--muted);">Sonuç bulunamadı.</div>';
-        return;
-      }
+      if (!all.length) { drop.innerHTML += '<div style="padding:8px;font-size:12px;color:var(--muted);">Sonuç bulunamadı.</div>'; return; }
       all.forEach(item => {
-        const btn = document.createElement('button');
-        btn.className = 'sp-res-item'; btn.type = 'button';
-        btn.innerHTML = `
-          ${item.img ? `<img src="${item.img}" alt="" />` : '<div style="width:34px;height:34px;border-radius:6px;background:var(--surface2);"></div>'}
-          <div class="sp-res-meta">
-            <div class="sp-res-title">${escapeHtml(item.name)}</div>
-            <div class="sp-res-sub">${escapeHtml(item.sub)}</div>
-          </div>
-          <span class="sp-res-tag">${item.type === 'playlist' ? 'Liste' : 'Şarkı'}</span>`;
-        btn.onclick = () => {
-          loadSpotifyEmbed({ type: item.type, id: item.id, name: item.name });
-          drop.classList.remove('active');
-        };
+        const btn = document.createElement('button'); btn.className = 'sp-res-item'; btn.type = 'button';
+        btn.innerHTML = `${item.img ? `<img src="${item.img}" alt="" />` : '<div style="width:34px;height:34px;border-radius:6px;background:var(--surface2);"></div>'}<div class="sp-res-meta"><div class="sp-res-title">${escapeHtml(item.name)}</div><div class="sp-res-sub">${escapeHtml(item.sub)}</div></div><span class="sp-res-tag">${item.type === 'playlist' ? 'Liste' : 'Şarkı'}</span>`;
+        btn.onclick = () => { loadSpotifyEmbed({ type: item.type, id: item.id, name: item.name }); drop.classList.remove('active'); };
         drop.appendChild(btn);
       });
-    } catch (_) {
-      drop.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Bağlantı hatası.</div>';
-    }
+    } catch (_) { drop.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Bağlantı hatası.</div>'; }
   });
 
   function syncSpotifyAuthFromStorage(notify) {
@@ -2111,44 +2891,67 @@
   async function handleSpotifyCallback() {
     const p = new URLSearchParams(window.location.search);
     const code = p.get('code'), err = p.get('error');
-    if (err) { window.history.replaceState({}, document.title, REDIRECT_URI); if (window.opener && !window.opener.closed) window.close(); return; }
-    if (!code) return;
-    window.history.replaceState({}, document.title, REDIRECT_URI);
+    if (err) { window.history.replaceState({}, document.title, BASE_URL); if (window.opener && !window.opener.closed) window.close(); return false; }
+    if (!code) return false;
+    window.history.replaceState({}, document.title, BASE_URL);
     try {
       const res = await fetch('https://accounts.spotify.com/api/token', {
         method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          client_id: SPOTIFY_CLIENT_ID, grant_type: 'authorization_code', code,
-          redirect_uri: REDIRECT_URI, code_verifier: localStorage.getItem('ms_sp_verifier') || ''
-        })
+        body: new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, grant_type: 'authorization_code', code, redirect_uri: BASE_URL, code_verifier: localStorage.getItem('ms_sp_verifier') || '' })
       });
       const data = await res.json();
       if (data.access_token) {
-        spotifyToken = data.access_token;
-        spotifyExpiry = Date.now() + ((data.expires_in || 3600) - 60) * 1000;
-        localStorage.setItem('ms_sp_token', spotifyToken);
-        localStorage.setItem('ms_sp_exp', String(spotifyExpiry));
+        spotifyToken = data.access_token; spotifyExpiry = Date.now() + ((data.expires_in || 3600) - 60) * 1000;
+        localStorage.setItem('ms_sp_token', spotifyToken); localStorage.setItem('ms_sp_exp', String(spotifyExpiry));
         if (data.refresh_token) { spotifyRefresh = data.refresh_token; localStorage.setItem('ms_sp_refresh', spotifyRefresh); }
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage({ type: 'SPOTIFY_AUTH_OK' }, window.location.origin);
-          window.close();
-          return;
-        }
-        const raw = localStorage.getItem('ms_rejoin_state');
-        if (raw) {
-          localStorage.removeItem('ms_rejoin_state');
-          const st = JSON.parse(raw);
-          if (st.room && (Date.now() - st.ts) < 5 * 60 * 1000) {
-            preCamOn = !!st.cam; preMicOn = !!st.mic;
-            await enterRoom(st.room);
-            openOrToggleTab('musicTab');
-          }
+          window.close(); return true;
         }
       }
     } catch (_) {}
+    return false;
   }
 
-  handleSpotifyCallback();
+  // --- BAŞLANGIÇ YÖNLENDİRME (DAVET LİNKİ + OTOMATİK OTURUM) ---
+  (async function bootstrapApp() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const invitedRoom = extractRoomCode(urlParams.get('room'));
+    if (invitedRoom) {
+      pendingJoinRoom = invitedRoom;
+      window.history.replaceState({}, document.title, BASE_URL);
+      const b = document.getElementById('pendingInviteBanner');
+      b.textContent = `Oda ${invitedRoom} toplantısına davet edildin. Hesabına giriş yaptığında doğrudan toplantıya katılacaksın.`;
+      b.style.display = 'block';
+    }
+
+    const handledInPopup = await handleSpotifyCallback();
+    if (handledInPopup) return;
+
+    // Spotify tam sayfa dönüşünden gelindiyse odayı geri yükle
+    const rawRejoin = localStorage.getItem('ms_rejoin_state');
+    if (rawRejoin) {
+      localStorage.removeItem('ms_rejoin_state');
+      try {
+        const st = JSON.parse(rawRejoin);
+        if (st.room && (Date.now() - st.ts) < 5 * 60 * 1000) {
+          preCamOn = !!st.cam; preMicOn = !!st.mic;
+          pendingJoinRoom = st.room;
+        }
+      } catch (_) {}
+    }
+
+    // Kayıtlı oturumu kontrol et
+    try {
+      const savedUser = JSON.parse(localStorage.getItem('ms_auth_user') || 'null');
+      if (savedUser && savedUser.username) {
+        await completeLogin(savedUser);
+        return;
+      }
+    } catch (_) {}
+
+    document.getElementById('authView').style.display = 'flex';
+  })();
 </script>
 </body>
 </html>
