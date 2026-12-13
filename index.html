@@ -438,8 +438,9 @@
 
         <label class="field-label">Video Kalitesi & Bit Hızı</label>
         <select id="videoQualitySelect" class="select-input">
+          <option value="auto" selected>Otomatik (Ağ Kararlılığına Göre)</option>
           <option value="1080p">Full HD 1080p (Yüksek Kalite — 2.5 Mbps)</option>
-          <option value="720p" selected>HD 720p (Dengeli — 1.5 Mbps)</option>
+          <option value="720p">HD 720p (Dengeli — 1.5 Mbps)</option>
           <option value="480p">Standart 480p (Mobil Veri Tasarrufu — 600 Kbps)</option>
         </select>
       </div>
@@ -981,6 +982,7 @@
             <div class="sp-select-row">
               <select id="spPlaylistSelect"></select>
               <button id="spConnectBtn" class="sp-auth-pill" type="button">Listelerimi Çek</button>
+              <button id="spDisconnectBtn" class="icon-btn" style="height:34px;width:34px;display:none;" type="button" title="Spotify Hesabından Çık">✕</button>
             </div>
             <div id="spSearchDropdown"></div>
           </div>
@@ -1074,10 +1076,17 @@
   }
 
   const QUALITY_PRESETS = {
+    'auto':  { width: 1280, height: 720,  fps: 30, bitrate: 1500000 },
     '1080p': { width: 1920, height: 1080, fps: 30, bitrate: 2500000 },
     '720p':  { width: 1280, height: 720,  fps: 30, bitrate: 1500000 },
     '480p':  { width: 854,  height: 480,  fps: 24, bitrate: 600000 }
   };
+  const ADAPTIVE_TIERS = [
+    { bitrate: 160000,  scale: 3,   fps: 15 },
+    { bitrate: 350000,  scale: 2,   fps: 20 },
+    { bitrate: 700000,  scale: 1.5, fps: 24 },
+    { bitrate: 1500000, scale: 1,   fps: 30 }
+  ];
 
   const ICONS = {
     mic: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
@@ -1141,7 +1150,7 @@
   let currentRoom = null, preMicOn = false, preCamOn = true, micEnabled = false, camEnabled = true;
   let facingMode = 'user', btSafeMode = true, shareMode = 'none';
 
-  let videoQuality = localStorage.getItem('ersa_vqual') || '720p';
+  let videoQuality = localStorage.getItem('ersa_vqual') || 'auto';
   let videoEnhance = localStorage.getItem('ersa_venh') === '1';
   let mirrorLocalCam = localStorage.getItem('ersa_mirror') !== '0';
   let noiseCleanEnabled = localStorage.getItem('ersa_nclean') !== '0';
@@ -1541,7 +1550,7 @@
     if (micEnabled) await startMic();
 
     populateMediaDevices(); updateControlButtons(); renderVideoGrid(); renderPeerMixer();
-    connectFirebaseRoom(roomCode); startTimerLoop(); renderReport();
+    connectFirebaseRoom(roomCode); startTimerLoop(); startAdaptiveQualityMonitor(); renderReport();
     renderPlaylistDropdown(); loadSpotifyEmbed(currentEmbed, false);
     if (spotifyToken || spotifyRefresh) fetchUserPlaylists();
   }
@@ -1633,18 +1642,72 @@
     updateOutgoingAudioForAll();
   }
 
-  function applyBitrateToSender(sender) {
+  function applyBitrateToSender(sender, peerObj = null) {
     if (!sender?.getParameters || !sender?.setParameters) return;
-    const q = QUALITY_PRESETS[videoQuality] || QUALITY_PRESETS['720p'];
     try {
       const params = sender.getParameters();
       if (!params.encodings?.length) params.encodings = [{}];
-      params.encodings[0].maxBitrate = q.bitrate;
-      params.degradationPreference = 'maintain-resolution';
+      if (videoQuality === 'auto') {
+        const idx = typeof peerObj?.adaptiveTier === 'number' ? peerObj.adaptiveTier : 3;
+        const tier = ADAPTIVE_TIERS[idx] || ADAPTIVE_TIERS[3];
+        params.encodings[0].maxBitrate = tier.bitrate;
+        params.encodings[0].scaleResolutionDownBy = tier.scale;
+        params.encodings[0].maxFramerate = tier.fps;
+        params.degradationPreference = 'balanced';
+      } else {
+        const q = QUALITY_PRESETS[videoQuality] || QUALITY_PRESETS['720p'];
+        params.encodings[0].maxBitrate = q.bitrate;
+        params.encodings[0].scaleResolutionDownBy = 1;
+        params.encodings[0].maxFramerate = q.fps;
+        params.degradationPreference = 'maintain-resolution';
+      }
       sender.setParameters(params).catch(() => {});
     } catch (_) {}
   }
-  function applyBitrateToAllPeers() { Object.values(peers).forEach(p => applyBitrateToSender(p.camSender)); }
+  function applyBitrateToAllPeers() { Object.values(peers).forEach(p => applyBitrateToSender(p.camSender, p)); }
+
+  let adaptiveQualityTimer = null;
+  function startAdaptiveQualityMonitor() {
+    clearInterval(adaptiveQualityTimer);
+    adaptiveQualityTimer = setInterval(async () => {
+      if (videoQuality !== 'auto' || !camEnabled) return;
+      for (const p of Object.values(peers)) {
+        if (!p.pc || !p.camSender || (p.iceState !== 'connected' && p.iceState !== 'completed')) continue;
+        try {
+          const stats = await p.pc.getStats();
+          let rttMs = 0, lossRate = 0, bwLimited = false, availOutBps = 0;
+          stats.forEach(r => {
+            if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) {
+              if (typeof r.currentRoundTripTime === 'number') rttMs = r.currentRoundTripTime * 1000;
+              if (typeof r.availableOutgoingBitrate === 'number') availOutBps = r.availableOutgoingBitrate;
+            }
+            if (r.type === 'remote-inbound-rtp' && r.kind === 'video') {
+              if (typeof r.fractionLost === 'number') lossRate = Math.max(lossRate, r.fractionLost);
+              if (typeof r.roundTripTime === 'number') rttMs = Math.max(rttMs, r.roundTripTime * 1000);
+            }
+            if (r.type === 'outbound-rtp' && r.kind === 'video' && r.qualityLimitationReason === 'bandwidth') {
+              bwLimited = true;
+            }
+          });
+          const curIdx = typeof p.adaptiveTier === 'number' ? p.adaptiveTier : 3;
+          const curTier = ADAPTIVE_TIERS[curIdx];
+          const nextTier = ADAPTIVE_TIERS[Math.min(3, curIdx + 1)];
+          const isBad = lossRate > 0.05 || rttMs > 350 || bwLimited || (availOutBps > 0 && availOutBps < curTier.bitrate * 0.7);
+          const isGood = lossRate < 0.015 && rttMs < 180 && !bwLimited && (!availOutBps || availOutBps > nextTier.bitrate * 1.15);
+          if (isBad) {
+            p.goodStreak = 0;
+            if (curIdx > 0) { p.adaptiveTier = curIdx - 1; applyBitrateToSender(p.camSender, p); }
+          } else if (isGood) {
+            p.goodStreak = (p.goodStreak || 0) + 1;
+            if (p.goodStreak >= 3 && curIdx < ADAPTIVE_TIERS.length - 1) {
+              p.goodStreak = 0; p.adaptiveTier = curIdx + 1; applyBitrateToSender(p.camSender, p);
+            }
+          } else { p.goodStreak = 0; }
+        } catch (_) {}
+      }
+    }, 3500);
+  }
+  function stopAdaptiveQualityMonitor() { clearInterval(adaptiveQualityTimer); adaptiveQualityTimer = null; }
 
   function getActiveOutgoingAudioTrack() {
     const activeMic = (micEnabled && localAudioTrack?.readyState === 'live') ? localAudioTrack : null;
@@ -1962,7 +2025,7 @@
       audioStream: new MediaStream(), camStream: new MediaStream(), screenStream: new MediaStream(),
       audioEl, pendingCandidates: [], name: meta.name || 'Katılımcı', camOn: !!meta.camOn,
       micOn: !!meta.micOn, sharing: !!meta.sharing, shareLabel: meta.shareLabel || 'Ekran',
-      volume: 1.0, iceState: 'new', routeType: '', disconnectTimer: null
+      volume: 1.0, iceState: 'new', routeType: '', disconnectTimer: null, adaptiveTier: 3, goodStreak: 0
     };
     peers[pid] = peerObj;
 
@@ -2114,7 +2177,7 @@
   ['shareModal', 'settingsModal', 'forgotModal'].forEach(id => document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) document.getElementById(id).classList.remove('active'); }));
 
   document.getElementById('leaveBtn').addEventListener('click', () => {
-    clearInterval(timerInterval); stopAllSharing(); cleanupCameraResources(); cleanupMicResources();
+    clearInterval(timerInterval); stopAdaptiveQualityMonitor(); stopAllSharing(); cleanupCameraResources(); cleanupMicResources();
     if (currentRoom) { db.ref(`rooms/${currentRoom}/peers/${myPeerId}`).remove(); db.ref(`rooms/${currentRoom}/signals/${myPeerId}`).remove(); }
     roomRefs.forEach(r => r.off()); roomRefs = [];
     Object.values(peers).forEach(p => { clearTimeout(p.disconnectTimer); p.pc.close(); p.audioEl?.remove(); }); for (const k in peers) delete peers[k];
@@ -2222,6 +2285,20 @@
     const u = raw.match(/spotify:(track|playlist|album|episode):([a-zA-Z0-9]+)/); if (u) return { type: u[1], id: u[2] };
     const w = raw.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|playlist|album|episode)\/([a-zA-Z0-9]+)/); return w ? { type: w[1], id: w[2] } : null;
   }
+  async function fetchSpotifyLinkTitle(type, id) {
+    try {
+      const url = `https://open.spotify.com/${type}/${id}`;
+      const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
+      if (res.ok) { const d = await res.json(); if (d?.title) return d.title; }
+    } catch (_) {}
+    return null;
+  }
+  function clearSpotifyAuth(msg) {
+    spotifyToken = null; spotifyRefresh = null; spotifyExpiry = 0; userPlaylists = [];
+    localStorage.removeItem('ms_sp_token'); localStorage.removeItem('ms_sp_refresh'); localStorage.removeItem('ms_sp_exp');
+    renderPlaylistDropdown();
+    if (msg) showToast(msg, 5500);
+  }
   function loadSpotifyEmbed(item, saveChoice = true) {
     if (!item?.id) return; currentEmbed = item;
     if (saveChoice) localStorage.setItem('ms_last_embed', JSON.stringify(item));
@@ -2235,10 +2312,12 @@
     if (saved.length) html += '<optgroup label="Eklenen Bağlantılar">' + saved.map(p => `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('') + '</optgroup>';
     html += '<optgroup label="Odak & Çalışma Listeleri">' + DEFAULT_PLAYLISTS.map(p => `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('') + '</optgroup>';
     sel.innerHTML = html;
-    const btn = document.getElementById('spConnectBtn'), conn = !!(spotifyToken || spotifyRefresh);
+    const btn = document.getElementById('spConnectBtn'), discBtn = document.getElementById('spDisconnectBtn'), conn = !!(spotifyToken || spotifyRefresh);
     btn.textContent = conn ? 'Listeleri Yenile' : 'Listelerimi Çek'; btn.classList.toggle('connected', conn);
+    if (discBtn) discBtn.style.display = conn ? 'inline-flex' : 'none';
   }
   document.getElementById('spPlaylistSelect').addEventListener('change', (e) => { const [type, id] = e.target.value.split(':'); if (type && id) loadSpotifyEmbed({ type, id, name: e.target.options[e.target.selectedIndex]?.text || 'Spotify' }); });
+  document.getElementById('spDisconnectBtn')?.addEventListener('click', () => clearSpotifyAuth('Spotify bağlantısı kesildi'));
   async function startSpotifyLogin() {
     if (currentRoom) localStorage.setItem('ms_rejoin_state', JSON.stringify({ room: currentRoom, cam: camEnabled, mic: micEnabled, ts: Date.now() }));
     const arr = new Uint8Array(32); crypto.getRandomValues(arr);
@@ -2246,7 +2325,7 @@
     localStorage.setItem('ms_sp_verifier', verifier);
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const authUrl = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, response_type: 'code', redirect_uri: BASE_URL, code_challenge_method: 'S256', code_challenge: challenge, scope: SPOTIFY_SCOPES }).toString();
+    const authUrl = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: SPOTIFY_CLIENT_ID, response_type: 'code', redirect_uri: BASE_URL, code_challenge_method: 'S256', code_challenge: challenge, scope: SPOTIFY_SCOPES, show_dialog: 'true' }).toString();
     if (currentRoom) { const pop = window.open(authUrl, 'spotifyAuthPopup', 'width=460,height=660'); if (pop && !pop.closed) { showToast('Spotify giriş penceresi açıldı'); return; } }
     window.location.href = authUrl;
   }
@@ -2257,7 +2336,7 @@
       const d = await res.json();
       if (d.access_token) { spotifyToken = d.access_token; spotifyExpiry = Date.now() + ((d.expires_in || 3600) - 60) * 1000; localStorage.setItem('ms_sp_token', spotifyToken); localStorage.setItem('ms_sp_exp', String(spotifyExpiry)); if (d.refresh_token) { spotifyRefresh = d.refresh_token; localStorage.setItem('ms_sp_refresh', spotifyRefresh); } return true; }
     } catch (_) {}
-    spotifyToken = null; spotifyRefresh = null; localStorage.removeItem('ms_sp_token'); localStorage.removeItem('ms_sp_refresh'); localStorage.removeItem('ms_sp_exp'); renderPlaylistDropdown(); return false;
+    clearSpotifyAuth(); return false;
   }
   async function getValidSpotifyToken() { if (spotifyToken && Date.now() < spotifyExpiry) return spotifyToken; if (spotifyRefresh && await refreshSpotifyToken()) return spotifyToken; return null; }
   async function fetchUserPlaylists() {
@@ -2265,25 +2344,29 @@
     try {
       let res = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', { headers: { Authorization: 'Bearer ' + tok } });
       if (res.status === 401 && await refreshSpotifyToken()) res = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', { headers: { Authorization: 'Bearer ' + spotifyToken } });
-      if (!res.ok) return;
+      if (res.status === 403) { clearSpotifyAuth('Spotify erişimi reddedildi (403): E-postan Developer Panelde ekli değil. Çalma listesi linki yapıştırarak açabilirsin.'); return; }
+      if (!res.ok) { showToast('Spotify listeleri alınamadı (Hata: ' + res.status + ')'); renderPlaylistDropdown(); return; }
       userPlaylists = ((await res.json()).items || []).filter(Boolean).map(p => ({ type: 'playlist', id: p.id, name: p.name || 'Liste' }));
       renderPlaylistDropdown();
-    } catch (_) {}
+    } catch (_) { showToast('Spotify bağlantısı kurulamadı'); }
   }
   document.getElementById('spConnectBtn').addEventListener('click', () => { if (spotifyToken || spotifyRefresh) { fetchUserPlaylists(); showToast('Çalma listelerin yenilendi'); } else startSpotifyLogin(); });
   document.getElementById('spSearchForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const inp = document.getElementById('spSearchInput'), q = inp.value.trim(), drop = document.getElementById('spSearchDropdown'); if (!q) return;
     const parsed = parseSpotifyLink(q);
     if (parsed) {
-      drop.classList.remove('active'); const item = { type: parsed.type, id: parsed.id, name: 'Bağlantı' };
-      if (parsed.type === 'playlist' || parsed.type === 'album') { const s = (() => { try { return JSON.parse(localStorage.getItem('ms_saved_embeds') || '[]'); } catch (_) { return []; } })(); if (!s.some(x => x.id === parsed.id)) { s.unshift({ ...item, name: 'Kayıtlı Liste #' + (s.length + 1) }); localStorage.setItem('ms_saved_embeds', JSON.stringify(s.slice(0, 15))); renderPlaylistDropdown(); } }
-      loadSpotifyEmbed(item); inp.value = ''; showToast('Gömülü oynatıcıda açıldı'); return;
+      drop.classList.remove('active');
+      const realTitle = await fetchSpotifyLinkTitle(parsed.type, parsed.id);
+      const item = { type: parsed.type, id: parsed.id, name: realTitle || 'Bağlantı' };
+      if (parsed.type === 'playlist' || parsed.type === 'album') { const s = (() => { try { return JSON.parse(localStorage.getItem('ms_saved_embeds') || '[]'); } catch (_) { return []; } })(); if (!s.some(x => x.id === parsed.id)) { s.unshift({ ...item, name: realTitle || ('Kayıtlı Liste #' + (s.length + 1)) }); localStorage.setItem('ms_saved_embeds', JSON.stringify(s.slice(0, 15))); renderPlaylistDropdown(); } }
+      loadSpotifyEmbed(item); inp.value = ''; showToast((realTitle || 'Bağlantı') + ' açıldı'); return;
     }
     const tok = await getValidSpotifyToken();
     if (!tok) { drop.innerHTML = `<div class="sp-res-head"><span>Spotify bağlantısı gerekir</span><button onclick="document.getElementById('spSearchDropdown').classList.remove('active')" style="background:transparent;color:var(--muted);font-weight:700;">✕</button></div><button onclick="startSpotifyLogin()" class="btn-primary btn-green" style="width:100%;margin-top:6px;padding:8px;" type="button">Spotify'ı Bağla</button>`; drop.classList.add('active'); return; }
     drop.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Aranıyor...</div>'; drop.classList.add('active');
     try {
       const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track,playlist&limit=6`, { headers: { Authorization: 'Bearer ' + tok } });
+      if (res.status === 403) { drop.classList.remove('active'); clearSpotifyAuth('Spotify araması yetkisiz (403): E-postan Developer Panelde ekli olmalı.'); return; }
       if (!res.ok) { drop.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Arama yapılamadı.</div>'; return; }
       const d = await res.json();
       const all = [...(d.playlists?.items || []).filter(Boolean).slice(0, 4).map(p => ({ type: 'playlist', id: p.id, name: p.name, sub: p.owner?.display_name || 'Liste', img: p.images?.[0]?.url || '' })), ...(d.tracks?.items || []).filter(Boolean).slice(0, 6).map(t => ({ type: 'track', id: t.id, name: t.name, sub: (t.artists || []).map(a => a.name).join(', '), img: t.album?.images?.[t.album.images.length - 1]?.url || '' }))];
@@ -2291,12 +2374,12 @@
       all.forEach(item => { const b = document.createElement('button'); b.className = 'sp-res-item'; b.type = 'button'; b.innerHTML = `${item.img ? `<img src="${item.img}" alt="" />` : '<div style="width:34px;height:34px;border-radius:6px;background:var(--surface2);"></div>'}<div class="sp-res-meta"><div class="sp-res-title">${escapeHtml(item.name)}</div><div class="sp-res-sub">${escapeHtml(item.sub)}</div></div><span class="sp-res-tag">${item.type === 'playlist' ? 'Liste' : 'Şarkı'}</span>`; b.onclick = () => { loadSpotifyEmbed({ type: item.type, id: item.id, name: item.name }); drop.classList.remove('active'); }; drop.appendChild(b); });
     } catch (_) { drop.innerHTML = '<div style="padding:10px;font-size:12px;color:var(--muted);">Bağlantı hatası.</div>'; }
   });
-  function syncSpotifyAuthFromStorage(notify) { spotifyToken = localStorage.getItem('ms_sp_token') || null; spotifyRefresh = localStorage.getItem('ms_sp_refresh') || null; spotifyExpiry = Number(localStorage.getItem('ms_sp_exp') || 0); fetchUserPlaylists(); document.getElementById('spSearchDropdown').classList.remove('active'); if (notify && spotifyToken) showToast('Spotify listelerin yüklendi'); }
+  function syncSpotifyAuthFromStorage(notify) { spotifyToken = localStorage.getItem('ms_sp_token') || null; spotifyRefresh = localStorage.getItem('ms_sp_refresh') || null; spotifyExpiry = Number(localStorage.getItem('ms_sp_exp') || 0); fetchUserPlaylists(); document.getElementById('spSearchDropdown').classList.remove('active'); if (notify && spotifyToken) showToast('Spotify listelerin yükleniyor...'); }
   window.addEventListener('message', (e) => { if (e.origin === window.location.origin && e.data?.type === 'SPOTIFY_AUTH_OK') syncSpotifyAuthFromStorage(true); });
   window.addEventListener('storage', (e) => { if (e.key === 'ms_sp_token' && e.newValue) syncSpotifyAuthFromStorage(true); });
   async function handleSpotifyCallback() {
     const p = new URLSearchParams(window.location.search), code = p.get('code'), err = p.get('error');
-    if (err) { window.history.replaceState({}, document.title, BASE_URL); if (window.opener && !window.opener.closed) window.close(); return false; }
+    if (err) { window.history.replaceState({}, document.title, BASE_URL); if ((window.opener && !window.opener.closed) || window.name === 'spotifyAuthPopup') window.close(); return false; }
     if (!code) return false;
     window.history.replaceState({}, document.title, BASE_URL);
     try {
@@ -2307,7 +2390,8 @@
         localStorage.setItem('ms_sp_token', spotifyToken); localStorage.setItem('ms_sp_exp', String(spotifyExpiry));
         if (d.refresh_token) { spotifyRefresh = d.refresh_token; localStorage.setItem('ms_sp_refresh', spotifyRefresh); }
         if (window.opener && !window.opener.closed) { window.opener.postMessage({ type: 'SPOTIFY_AUTH_OK' }, window.location.origin); window.close(); return true; }
-      }
+        if (window.name === 'spotifyAuthPopup') { window.close(); return true; }
+      } else if (d.error) { showToast('Spotify girişi tamamlanamadı: ' + d.error, 4500); }
     } catch (_) {}
     return false;
   }
