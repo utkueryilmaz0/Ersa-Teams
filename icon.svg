@@ -1,8 +1,29 @@
  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0b0f17"/>
-  <circle cx="256" cy="256" r="180" fill="#1db954" fill-opacity="0.16"/>
-  <path d="M168 292v-36c0-48.6 39.4-88 88-88s88 39.4 88 88v36" fill="none" stroke="#1db954" stroke-width="28" stroke-linecap="round"/>
-  <rect x="140" y="268" width="46" height="92" rx="22" fill="#1db954"/>
-  <rect x="326" y="268" width="46" height="92" rx="22" fill="#3b82f6"/>
-  <circle cx="256" cy="322" r="24" fill="#ffffff"/>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="52%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="camGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+  <circle cx="410" cy="108" r="140" fill="#38bdf8" fill-opacity="0.22"/>
+  <circle cx="96" cy="426" r="130" fill="#1d4ed8" fill-opacity="0.35"/>
+  <rect x="64" y="64" width="384" height="384" rx="84" fill="url(#cardGrad)" stroke="#ffffff" stroke-opacity="0.24" stroke-width="4"/>
+  <!-- Kamera Govdesi -->
+  <rect x="110" y="162" width="214" height="188" rx="44" fill="url(#camGrad)"/>
+  <!-- Kamera Lensi / Ucgen -->
+  <path d="M338 214 L404 176 C418 168 434 178 434 194 L434 318 C434 334 418 344 404 336 L338 298 Z" fill="#e0f2fe"/>
+  <!-- Stilize Ersa 'E' Monogrami -->
+  <path d="M168 212 H262 M168 256 H244 M168 300 H262 M168 212 V300" fill="none" stroke="#1d4ed8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Canli Yesil Durum Noktasi -->
+  <circle cx="394" cy="118" r="24" fill="#10b981" stroke="#ffffff" stroke-width="8"/>
 </svg>
