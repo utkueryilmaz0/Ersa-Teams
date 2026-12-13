@@ -222,6 +222,8 @@
     .track-info { flex: 1; min-width: 0; }
     .track-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .spotify-status-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,0.08); color: var(--muted); }
+    .spotify-status-pill.ok { background: rgba(29,185,84,0.18); color: #86efac; }
     .music-controls { display: flex; justify-content: center; gap: 12px; margin-bottom: 12px; }
     .music-controls button { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); color: var(--text); font-size: 16px; border: 1px solid var(--border); }
     .music-controls button.play-btn { background: var(--green); color: #052e16; border: none; font-weight: 800; }
@@ -258,7 +260,7 @@
       position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 999;
       background: #111827; border: 1px solid var(--green); color: #fff; padding: 11px 18px;
       border-radius: 14px; font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-      display: none; text-align: center;
+      display: none; text-align: center; max-width: 90vw;
     }
   </style>
 </head>
@@ -427,8 +429,11 @@
         <div id="musicTab" class="tab-pane">
           <div class="box">
             <div class="box-title">
-              <span>Spotify Kontrolü</span>
-              <button id="openSpotifyBtn" style="background:var(--bg);color:#fff;padding:4px 8px;border-radius:8px;font-size:11px;border:1px solid var(--border);">Spotify'ı Aç ↗</button>
+              <span id="spotifyStatusBadge" class="spotify-status-pill">Bağlı Değil</span>
+              <div style="display:flex;gap:6px;">
+                <button id="refreshSpotifyBtn" style="background:var(--bg);color:#fff;padding:4px 8px;border-radius:8px;font-size:11px;border:1px solid var(--border);" title="Şarkıyı Yenile">🔄</button>
+                <button id="openSpotifyBtn" style="background:var(--bg);color:#fff;padding:4px 8px;border-radius:8px;font-size:11px;border:1px solid var(--border);">Spotify'ı Aç ↗</button>
+              </div>
             </div>
             <div class="track-row">
               <div id="trackArtBox" class="track-art">🎵</div>
@@ -439,7 +444,7 @@
             </div>
             <div class="music-controls">
               <button id="spPrevBtn" type="button">⏮</button>
-              <button id="spPlayBtn" class="play-btn" type="button">⏯</button>
+              <button id="spPlayBtn" class="play-btn" type="button">▶</button>
               <button id="spNextBtn" type="button">⏭</button>
             </div>
             <div class="switch-row">
@@ -486,7 +491,7 @@
   // --- TEMEL AYARLAR ---
   const FIREBASE_DB_URL = "https://muziksohbet-default-rtdb.firebaseio.com";
   const SPOTIFY_CLIENT_ID = "731c4794897b4240ba95572cd620e0c5";
-  const REDIRECT_URI = window.location.origin + window.location.pathname;
+  const REDIRECT_URI = (window.location.origin + window.location.pathname.replace(/index\.html$/, '')).replace(/\/?$/, '/');
   const ICE_SERVERS = [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
@@ -518,7 +523,7 @@
   const myPeerId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
   let myName = localStorage.getItem('ms_username') || '';
   let currentRoom = null;
-  let preMicOn = false; // Varsayılan: müzik kalitesi için mikrofon kapalı gir
+  let preMicOn = false;
   let preCamOn = true;
   let micEnabled = false;
   let camEnabled = true;
@@ -532,14 +537,14 @@
   let screenAudioTrack = null;
   let mixAudioCtx = null;
 
-  const peers = {}; // peerId -> { pc, audioSender, videoSender, remoteStream, pendingCandidates, name, camOn, micOn, sharing, volume }
+  const peers = {};
   let pinnedPeerId = null;
   let panelOpen = false;
   let activeTab = 'timerTab';
   let unreadChats = 0;
 
   // --- SAYAÇ DURUMU (ORTAK + BİREYSEL) ---
-  let timerMode = 'shared'; // 'shared' | 'solo'
+  let timerMode = 'shared';
   let sharedTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let soloTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let lastLoggedKey = '';
@@ -547,15 +552,16 @@
 
   // --- SPOTIFY DURUMU ---
   let spotifyToken = localStorage.getItem('ms_sp_token') || null;
+  let spotifyRefresh = localStorage.getItem('ms_sp_refresh') || null;
   let spotifyExpiry = Number(localStorage.getItem('ms_sp_exp') || 0);
   if (spotifyToken && Date.now() > spotifyExpiry) { spotifyToken = null; }
   let togetherMusic = false;
-  let currentTrack = { uri: '', name: '', artist: '', isPlaying: false, positionMs: 0, art: '' };
+  let currentTrack = { uri: '', name: '', artist: '', isPlaying: false, positionMs: 0, art: '', deviceName: '' };
   let lastRemoteMusicAt = 0;
   let spotifyPollTimer = null;
 
   // --- YARDIMCI FONKSİYONLAR ---
-  function showToast(msg, ms = 3200) {
+  function showToast(msg, ms = 3600) {
     const box = document.getElementById('toastBox');
     box.textContent = msg;
     box.style.display = 'block';
@@ -637,7 +643,7 @@
 
   // --- ODAYA GİRİŞ VE MEDYA ---
   async function enterRoom(roomCode) {
-    myName = document.getElementById('nameInput').value.trim() || 'Öğrenci';
+    myName = document.getElementById('nameInput').value.trim() || localStorage.getItem('ms_username') || 'Öğrenci';
     localStorage.setItem('ms_username', myName);
     currentRoom = roomCode;
     micEnabled = preMicOn;
@@ -659,7 +665,8 @@
     connectFirebaseRoom(roomCode);
     startTimerLoop();
     renderReport();
-    if (spotifyToken) startSpotifyPolling();
+    updateSpotifyButtons();
+    if (spotifyToken || spotifyRefresh) startSpotifyPolling();
   }
 
   async function startCamera() {
@@ -701,7 +708,6 @@
   function stopMic() {
     micEnabled = false;
     if (btSafeMode) {
-      // Bluetooth A2DP kalitesini geri kazanmak için mikrofonu sistemden tamamen serbest bırak
       if (localAudioTrack) { localAudioTrack.stop(); localAudioTrack = null; }
     } else if (localAudioTrack) {
       localAudioTrack.enabled = false;
@@ -866,7 +872,6 @@
       } catch (_) {}
     });
 
-    // Ortak Çalışma Sayacı Dinleyici
     const timerRef = db.ref(`rooms/${roomCode}/timer`);
     timerRef.on('value', (snap) => {
       const val = snap.val();
@@ -876,7 +881,6 @@
       }
     });
 
-    // Sohbet Dinleyici
     const chatRef = db.ref(`rooms/${roomCode}/chat`).limitToLast(60);
     document.getElementById('chatList').innerHTML = '';
     chatRef.on('child_added', (snap) => {
@@ -889,7 +893,6 @@
       }
     });
 
-    // Ortak Müzik Dinleyici
     const musicRef = db.ref(`rooms/${roomCode}/musicSync`);
     musicRef.on('value', (snap) => {
       const val = snap.val();
@@ -902,7 +905,7 @@
           document.getElementById('trackNameText').textContent = val.trackName;
           document.getElementById('trackArtistText').textContent = val.artistName || '';
         }
-        if (spotifyToken && val.trackUri) syncSpotifyToRemote(val);
+        if ((spotifyToken || spotifyRefresh) && val.trackUri) syncSpotifyToRemote(val);
       }
     });
 
@@ -1169,6 +1172,7 @@
     document.getElementById('panelToggleBtn').classList.toggle('active', panelOpen);
     if (tabId) switchTab(tabId);
     if (panelOpen && activeTab === 'chatTab') { unreadChats = 0; updateChatBadge(); }
+    if (panelOpen && activeTab === 'musicTab') { updateSpotifyButtons(); pollSpotifyOnce(); }
   }
 
   function switchTab(tabId) {
@@ -1177,6 +1181,7 @@
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
     if (tabId === 'chatTab') { unreadChats = 0; updateChatBadge(); }
     if (tabId === 'reportTab') renderReport();
+    if (tabId === 'musicTab') { updateSpotifyButtons(); pollSpotifyOnce(); }
   }
 
   function updateChatBadge() {
@@ -1357,7 +1362,6 @@
     const todayLogs = logs.filter(l => l.dateKey === todayKey);
     const todayMin = todayLogs.reduce((a, b) => a + b.minutes, 0);
 
-    // Son 7 gün
     const days = [];
     const dayNames = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
     let weekMin = 0;
@@ -1427,142 +1431,3 @@
     list.appendChild(div);
     list.scrollTop = list.scrollHeight;
   }
-
-  // --- SPOTIFY WEB PKCE ---
-  async function startSpotifyLogin() {
-    const arr = new Uint8Array(32);
-    crypto.getRandomValues(arr);
-    const verifier = btoa(String.fromCharCode(...arr)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    localStorage.setItem('ms_sp_verifier', verifier);
-
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-    const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
-    const params = new URLSearchParams({
-      client_id: SPOTIFY_CLIENT_ID,
-      response_type: 'code',
-      redirect_uri: REDIRECT_URI,
-      code_challenge_method: 'S256',
-      code_challenge: challenge,
-      scope: 'user-read-playback-state user-modify-playback-state user-read-currently-playing'
-    });
-    window.location.href = 'https://accounts.spotify.com/authorize?' + params.toString();
-  }
-
-  async function handleSpotifyCallback() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get('code');
-    if (!code) return;
-    window.history.replaceState({}, document.title, REDIRECT_URI);
-
-    const verifier = localStorage.getItem('ms_sp_verifier') || '';
-    try {
-      const res = await fetch('https://accounts.spotify.com/api/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          client_id: SPOTIFY_CLIENT_ID,
-          grant_type: 'authorization_code',
-          code,
-          redirect_uri: REDIRECT_URI,
-          code_verifier: verifier
-        })
-      });
-      const data = await res.json();
-      if (data.access_token) {
-        spotifyToken = data.access_token;
-        spotifyExpiry = Date.now() + (data.expires_in - 60) * 1000;
-        localStorage.setItem('ms_sp_token', spotifyToken);
-        localStorage.setItem('ms_sp_exp', String(spotifyExpiry));
-        updateSpotifyButtons();
-        showToast('Spotify hesabın bağlandı!');
-      }
-    } catch (_) {}
-  }
-
-  function updateSpotifyButtons() {
-    const connected = !!spotifyToken;
-    document.getElementById('lobbySpotifyBtn').textContent = connected ? '✅ Spotify Bağlandı' : '🎵 Spotify Hesabını Bağla (İsteğe Bağlı)';
-    document.getElementById('panelSpotifyLoginBtn').textContent = connected ? '✅ Spotify Bağlı (Yenile)' : 'Spotify Hesabını Bağla';
-  }
-
-  function startSpotifyPolling() {
-    clearInterval(spotifyPollTimer);
-    const poll = async () => {
-      if (!spotifyToken) return;
-      try {
-        const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
-          headers: { Authorization: 'Bearer ' + spotifyToken }
-        });
-        if (res.status === 401) { spotifyToken = null; updateSpotifyButtons(); return; }
-        if (res.status !== 200) return;
-        const d = await res.json();
-        if (!d || !d.item) return;
-        currentTrack = {
-          uri: d.item.uri,
-          name: d.item.name,
-          artist: (d.item.artists || []).map(a => a.name).join(', '),
-          isPlaying: !!d.is_playing,
-          positionMs: d.progress_ms || 0,
-          art: d.item.album?.images?.[0]?.url || ''
-        };
-        document.getElementById('trackNameText').textContent = currentTrack.name;
-        document.getElementById('trackArtistText').textContent = currentTrack.artist;
-        document.getElementById('spPlayBtn').textContent = currentTrack.isPlaying ? '⏸' : '▶';
-        if (currentTrack.art) {
-          document.getElementById('trackArtBox').innerHTML = `<img src="${currentTrack.art}" class="track-art" />`;
-        }
-        if (togetherMusic && currentRoom && currentTrack.uri) {
-          db.ref(`rooms/${currentRoom}/musicSync`).set({
-            syncEnabled: true,
-            trackUri: currentTrack.uri,
-            trackName: currentTrack.name,
-            artistName: currentTrack.artist,
-            isPlaying: currentTrack.isPlaying,
-            positionMs: currentTrack.positionMs,
-            updatedBy: myPeerId,
-            updatedAt: Date.now()
-          });
-        }
-      } catch (_) {}
-    };
-    poll();
-    spotifyPollTimer = setInterval(poll, 4000);
-  }
-
-  async function spotifyCmd(method, path, bodyObj) {
-    if (!spotifyToken) { showToast('Önce Spotify hesabını bağla veya Spotify uygulamasını aç'); return; }
-    try {
-      await fetch('https://api.spotify.com/v1/me/player/' + path, {
-        method,
-        headers: { Authorization: 'Bearer ' + spotifyToken, 'Content-Type': 'application/json' },
-        body: bodyObj ? JSON.stringify(bodyObj) : undefined
-      });
-    } catch (_) {}
-  }
-
-  async function syncSpotifyToRemote(val) {
-    if (!val.isPlaying) { await spotifyCmd('PUT', 'pause'); return; }
-    const elapsed = Math.max(0, Date.now() - val.updatedAt);
-    await spotifyCmd('PUT', 'play', { uris: [val.trackUri], position_ms: (val.positionMs || 0) + elapsed });
-  }
-
-  document.getElementById('lobbySpotifyBtn').addEventListener('click', startSpotifyLogin);
-  document.getElementById('panelSpotifyLoginBtn').addEventListener('click', startSpotifyLogin);
-  document.getElementById('openSpotifyBtn').addEventListener('click', () => window.open('https://open.spotify.com', '_blank'));
-  document.getElementById('spPlayBtn').addEventListener('click', () => spotifyCmd('PUT', currentTrack.isPlaying ? 'pause' : 'play'));
-  document.getElementById('spNextBtn').addEventListener('click', () => spotifyCmd('POST', 'next'));
-  document.getElementById('spPrevBtn').addEventListener('click', () => spotifyCmd('POST', 'previous'));
-  document.getElementById('togetherMusicToggle').addEventListener('change', (e) => {
-    togetherMusic = e.target.checked;
-    if (currentRoom && !togetherMusic) {
-      db.ref(`rooms/${currentRoom}/musicSync`).set({ syncEnabled: false, updatedBy: myPeerId, updatedAt: Date.now() });
-    }
-  });
-
-  // Başlangıç
-  updateSpotifyButtons();
-  handleSpotifyCallback();
-</script>
-</body>
-</html>
