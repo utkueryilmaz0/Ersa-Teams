@@ -1,6 +1,6 @@
 {
-  "name": "MuzikSohbet Study",
-  "short_name": "MuzikSohbet",
+  "name": "Ersa Teams",
+  "short_name": "Ersa Teams",
   "description": "Çoklu görüntülü çalışma odası, ortak/bireysel sayaç, rapor ve Spotify",
   "start_url": "./",
   "scope": "./",
