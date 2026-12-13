@@ -1,8 +1,28 @@
  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0b0f17"/>
-  <circle cx="256" cy="256" r="180" fill="#1db954" fill-opacity="0.16"/>
-  <path d="M168 292v-36c0-48.6 39.4-88 88-88s88 39.4 88 88v36" fill="none" stroke="#1db954" stroke-width="28" stroke-linecap="round"/>
-  <rect x="140" y="268" width="46" height="92" rx="22" fill="#1db954"/>
-  <rect x="326" y="268" width="46" height="92" rx="22" fill="#3b82f6"/>
-  <circle cx="256" cy="322" r="24" fill="#ffffff"/>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="52%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="lensGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+  <circle cx="420" cy="96" r="130" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="96" cy="430" r="140" fill="#0f172a" fill-opacity="0.16"/>
+  <rect x="86" y="138" width="236" height="236" rx="52" fill="#ffffff" fill-opacity="0.16"/>
+  <rect x="108" y="156" width="218" height="200" rx="44" fill="url(#cardGrad)"/>
+  <path d="M342 222 L410 176 C420 169 434 176 434 189 V323 C434 336 420 343 410 336 L342 290 Z" fill="#ffffff" fill-opacity="0.92"/>
+  <rect x="150" y="200" width="108" height="22" rx="11" fill="url(#lensGrad)"/>
+  <rect x="150" y="245" width="84" height="22" rx="11" fill="url(#lensGrad)"/>
+  <rect x="150" y="290" width="108" height="22" rx="11" fill="url(#lensGrad)"/>
+  <circle cx="388" cy="128" r="24" fill="#10b981" stroke="#ffffff" stroke-width="8"/>
 </svg>
+
