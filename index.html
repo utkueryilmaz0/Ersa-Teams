@@ -201,7 +201,7 @@
     .top-left, .top-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .app-chip { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; color: var(--text); padding-right: 4px; }
     .app-chip img { width: 24px; height: 24px; border-radius: 6px; }
-    @media (max-width: 660px) { .app-chip span, .hide-sm { display: none; } }
+    @media (max-width: 680px) { .app-chip span, .hide-sm { display: none; } }
 
     .mini-timer { height: 32px; background: var(--green-soft); border: 1px solid rgba(29,185,84,0.35); color: var(--green); border-radius: 9px; padding: 0 10px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .mini-timer.break-mode { background: var(--amber-soft); border-color: rgba(245,158,11,0.4); color: var(--amber); }
@@ -225,7 +225,9 @@
     .video-tile.cam-off .tile-avatar { display: flex; }
     .avatar-circle { width: 58px; height: 58px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
     .tile-badge { position: absolute; left: 10px; bottom: 10px; background: rgba(15,23,42,0.78); backdrop-filter: blur(8px); color: #f8fafc; padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 20px); }
-    .tile-pin-hint { position: absolute; top: 10px; right: 10px; background: rgba(15,23,42,0.68); backdrop-filter: blur(6px); color: #e2e8f0; padding: 3px 8px; border-radius: 7px; font-size: 10px; font-weight: 600; }
+    .tile-pin-hint { position: absolute; top: 10px; right: 10px; background: rgba(15,23,42,0.72); backdrop-filter: blur(6px); color: #e2e8f0; padding: 3px 8px; border-radius: 7px; font-size: 10px; font-weight: 600; }
+    .tile-pin-hint.relay { color: #93c5fd; }
+    .tile-pin-hint.direct { color: #86efac; }
 
     /* HD PDF & FOTOĞRAF SUNUCU */
     #viewerWorkspace { display: none; flex-direction: column; flex: 1; min-height: 0; background: var(--surface); border: 1px solid var(--accent); border-radius: 14px; overflow: hidden; }
@@ -412,7 +414,7 @@
   </div>
 </div>
 
-<!-- TOPLANTI İÇİ KAPSAMLI AYARLAR (TEAMS / MEET TARZI) -->
+<!-- TOPLANTI İÇİ KAPSAMLI AYARLAR -->
 <div id="settingsModal" class="modal-backdrop">
   <div class="modal-card">
     <div class="modal-head">
@@ -422,7 +424,7 @@
 
     <div class="settings-tabs">
       <button class="active" data-stab="setVideoPane" type="button">Görüntü</button>
-      <button data-stab="setAudioPane" type="button">Ses</button>
+      <button data-stab="setAudioPane" type="button">Ses & Ağ</button>
       <button data-stab="setLookPane" type="button">Görünüm</button>
     </div>
 
@@ -438,12 +440,12 @@
         <select id="videoQualitySelect" class="select-input">
           <option value="1080p">Full HD 1080p (Yüksek Kalite — 2.5 Mbps)</option>
           <option value="720p" selected>HD 720p (Dengeli — 1.5 Mbps)</option>
-          <option value="480p">Standart 480p (Düşük İnternet — 600 Kbps)</option>
+          <option value="480p">Standart 480p (Mobil Veri Tasarrufu — 600 Kbps)</option>
         </select>
       </div>
 
       <div class="box" style="margin-bottom:0;">
-        <div class="box-title">Görüntü İyileştirme (Teams / Meet)</div>
+        <div class="box-title">Görüntü İyileştirme</div>
         <div class="switch-row">
           <label>
             Düşük Işık & Netlik İyileştirme
@@ -461,7 +463,7 @@
       </div>
     </div>
 
-    <!-- SES AYARLARI -->
+    <!-- SES & FARKLI AĞ (TURN) AYARLARI -->
     <div id="setAudioPane" class="settings-pane">
       <div class="box">
         <label class="field-label">Mikrofon</label>
@@ -475,7 +477,7 @@
       </div>
 
       <div class="box">
-        <div class="box-title">Gürültü Temizleme & Ses İşleme</div>
+        <div class="box-title">Gürültü Temizleme & Kulaklık</div>
         <div class="switch-row">
           <label>
             Gelişmiş Gürültü Temizleme
@@ -492,9 +494,24 @@
         </div>
       </div>
 
-      <div class="box" style="margin-bottom:0;">
+      <div class="box">
         <div class="box-title">Katılımcı Ses Mikseri</div>
         <div id="peerMixerContainer"></div>
+      </div>
+
+      <div class="box" style="margin-bottom:0;">
+        <div class="box-title">
+          <span>Farklı Ağ / Mobil Veri Bağlantısı</span>
+          <button id="forceReconnectRoomBtn" class="tb-btn primary" style="height:26px;font-size:11px;" type="button">Bağlantıyı Yenile</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:8px;">
+          Mobil veri veya farklı ağlar arası bağlantı dahili 443 TCP/TLS aktarım hatlarıyla otomatik kurulur. Kendi özel <strong>Metered</strong> anahtarın varsa aşağıya ekleyerek özel 50 GB kotanı kullanabilirsin:
+        </p>
+        <div style="display:flex;gap:6px;">
+          <input id="customMeteredDomainInp" class="text-input" style="padding:7px 9px;font-size:12px;" type="text" placeholder="Örn: ersa.metered.live" />
+          <input id="customMeteredKeyInp" class="text-input" style="padding:7px 9px;font-size:12px;" type="text" placeholder="API Key" />
+          <button id="saveTurnConfigBtn" class="btn-secondary" style="padding:0 10px;font-size:11px;" type="button">Kaydet</button>
+        </div>
       </div>
     </div>
 
@@ -542,9 +559,7 @@
   </div>
 </div>
 
-<!-- ============================================================
-     1. HESAP GİRİŞ & KAYIT EKRANI
-============================================================ -->
+<!-- 1. HESAP GİRİŞ & KAYIT EKRANI -->
 <section id="authView">
   <div class="auth-top-bar">
     <button id="authThemeBtn" class="pill clickable" type="button">
@@ -602,9 +617,7 @@
   </div>
 </section>
 
-<!-- ============================================================
-     2. HESAP ÇALIŞMA PANELİ (DASHBOARD)
-============================================================ -->
+<!-- 2. HESAP ÇALIŞMA PANELİ (DASHBOARD) -->
 <section id="dashboardView">
   <nav class="dash-rail">
     <div class="rail-brand">
@@ -650,7 +663,6 @@
     </header>
 
     <div class="dash-content">
-      <!-- BÖLÜM 1: TOPLANTILAR -->
       <div id="dashMeet" class="dash-section active">
         <div id="installBanner" class="install-banner">
           <span>Ersa Teams'i cihazına uygulama gibi kur (tam ekran)</span>
@@ -691,7 +703,7 @@
 
           <div class="card">
             <h3>Giriş Tercihleri & Özet</h3>
-            <p class="sub">Toplantıya girerken kamera, mikrofon ve kalite varsayılanların:</p>
+            <p class="sub">Toplantıya girerken kamera ve mikrofon varsayılanların:</p>
             <div class="quick-options" style="margin-bottom:14px;">
               <button id="preMicBtn" class="toggle-chip" type="button"></button>
               <button id="preCamBtn" class="toggle-chip active" type="button"></button>
@@ -713,7 +725,6 @@
         </div>
       </div>
 
-      <!-- BÖLÜM 2: SOHBET -->
       <div id="dashChat" class="dash-section full-height">
         <div class="hub-chat-shell">
           <div class="hub-chat-sidebar">
@@ -740,7 +751,6 @@
         </div>
       </div>
 
-      <!-- BÖLÜM 3: RAPORLAR -->
       <div id="dashReport" class="dash-section">
         <div class="stat-grid">
           <div class="stat-card"><div class="stat-val reportTodaySync">0 dk</div><div class="stat-lbl">Bugün Toplam</div></div>
@@ -760,27 +770,18 @@
         </div>
       </div>
 
-      <!-- BÖLÜM 4: HESAP & GÜVENLİK AYARLARI -->
       <div id="dashSettings" class="dash-section">
         <div class="settings-grid-2">
-          <!-- Profil & E-posta -->
           <div class="card">
             <h3>Profil ve E-posta</h3>
             <p class="sub">Görünen adını ve doğrulama/kurtarma için e-posta adresini güncelle.</p>
             <div class="form-stack">
-              <div>
-                <label class="field-label">Ad Soyad</label>
-                <input id="settingsDisplayName" class="text-input" type="text" maxlength="28" />
-              </div>
-              <div>
-                <label class="field-label">E-posta Adresi</label>
-                <input id="settingsEmail" class="text-input" type="email" placeholder="ornek@gmail.com" />
-              </div>
+              <div><label class="field-label">Ad Soyad</label><input id="settingsDisplayName" class="text-input" type="text" maxlength="28" /></div>
+              <div><label class="field-label">E-posta Adresi</label><input id="settingsEmail" class="text-input" type="email" placeholder="ornek@gmail.com" /></div>
               <button id="saveProfileBtn" class="btn-primary" type="button">Profil Bilgilerini Kaydet</button>
             </div>
           </div>
 
-          <!-- Kullanıcı Adı Değiştirme -->
           <div class="card">
             <h3>Kullanıcı Adını Değiştir</h3>
             <p class="sub">Mevcut: <strong id="settingsUsernameText" style="color:var(--text);"></strong> • Sohbet ve rapor geçmişin otomatik taşınır.</p>
@@ -792,33 +793,28 @@
           </div>
         </div>
 
-        <!-- Şifre Değiştirme (E-posta Doğrulama Kodlu) -->
         <div class="card" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
             <h3 style="margin:0;">Şifre Değiştirme & E-posta Doğrulama</h3>
             <span id="emailOtpStatusBadge" class="badge-tag"></span>
           </div>
           <p class="sub" id="pwChangeSubText">Güvenli şifre güncellemesi için bilgilerini doldur.</p>
-
           <div class="settings-grid-2" style="margin-bottom:10px;">
             <input id="curPassInput" class="text-input" type="password" placeholder="Mevcut şifren" />
             <input id="newPassInput" class="text-input" type="password" placeholder="Yeni şifre (en az 4 karakter)" />
           </div>
-
           <div id="emailOtpControls" style="display:none;margin-bottom:10px;">
             <div class="otp-row">
               <button id="sendPwOtpBtn" class="btn-secondary" type="button">E-postama Doğrulama Kodu Gönder</button>
               <input id="pwOtpCodeInput" class="text-input" style="max-width:190px;" type="text" inputmode="numeric" maxlength="6" placeholder="6 haneli kod" />
             </div>
           </div>
-
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button id="changePasswordBtn" class="btn-primary btn-green" type="button">Şifreyi Güncelle</button>
             <button id="logoutBtn" class="btn-danger-soft" type="button">Hesaptan Çıkış Yap</button>
           </div>
         </div>
 
-        <!-- Tema & Ses Varsayılanları -->
         <div class="card">
           <h3>Görünüm ve Ses Varsayılanları</h3>
           <div class="theme-grid" style="max-width:480px;margin-top:10px;">
@@ -840,9 +836,7 @@
   </div>
 </section>
 
-<!-- ============================================================
-     3. TOPLANTI ODASI EKRANI
-============================================================ -->
+<!-- 3. TOPLANTI ODASI EKRANI -->
 <section id="roomView">
   <header class="top-bar">
     <div class="top-left">
@@ -867,7 +861,10 @@
         <span id="miniTimerClock">50:00</span>
         <span id="miniTimerTag" class="mode-tag">Ortak</span>
       </button>
-      <button id="topSettingsBtn" class="pill clickable" type="button" title="Toplantı Ayarları (Görüntü, Ses, Tema)">
+      <button id="topReconnectBtn" class="icon-btn" type="button" title="Ağ / Görüntü Bağlantısını Yenile">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </button>
+      <button id="topSettingsBtn" class="pill clickable" type="button" title="Toplantı Ayarları">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         <span class="hide-sm">Ayarlar</span>
       </button>
@@ -876,7 +873,6 @@
 
   <main class="main-workspace">
     <div class="stage-area">
-      <!-- HD PDF & FOTOĞRAF SUNUCU -->
       <div id="viewerWorkspace">
         <div class="viewer-toolbar">
           <button id="viewerOpenPdfBtn" class="tb-btn primary" type="button">PDF Seç</button>
@@ -1026,28 +1022,56 @@
 </section>
 
 <script>
-  // --- TEMEL YAPILANDIRMA ---
   const FIREBASE_DB_URL = "https://muziksohbet-default-rtdb.firebaseio.com";
   const SPOTIFY_CLIENT_ID = "731c4794897b4240ba95572cd620e0c5";
   const BASE_URL = (window.location.origin + window.location.pathname.replace(/index\.html$/, '')).replace(/\/?$/, '/');
   const SPOTIFY_SCOPES = "playlist-read-private playlist-read-collaborative";
 
-  // --- E-POSTA DOĞRULAMA KODU AYARI (ÜCRETSİZ EMAILJS — İSTEĞE BAĞLI) ---
-  // emailjs.com'dan aldığın 3 anahtarı tırnakların içine yapıştırdığında gerçek e-posta doğrulama kodu gider:
+  // İsteğe bağlı e-posta doğrulama kodu ayarları (EmailJS)
   const EMAILJS_PUBLIC_KEY = "";
   const EMAILJS_SERVICE_ID = "";
   const EMAILJS_TEMPLATE_ID = "";
   const EMAIL_OTP_READY = !!(EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID);
   if (EMAIL_OTP_READY && window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
-  const ICE_SERVERS = [
+  // Çoklu STUN + 443 TCP/TLS TURN Aktarım Hatları (Mobil veri ve güvenlik duvarlı ağlar için)
+  const BASE_ICE_SERVERS = [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
     { urls: "stun:stun.relay.metered.ca:80" },
     { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turn:openrelay.metered.ca:80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
     { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
-    { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+    { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+    { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
   ];
+  let activeIceServers = [...BASE_ICE_SERVERS];
+  let customMetered = (() => { try { return JSON.parse(localStorage.getItem('ersa_turn_cfg') || 'null') || { domain: '', apiKey: '' }; } catch (_) { return { domain: '', apiKey: '' }; } })();
+
+  async function resolveIceServers(roomCode) {
+    let cfg = customMetered;
+    if ((!cfg.domain || !cfg.apiKey) && roomCode) {
+      try {
+        const snap = await db.ref(`rooms/${roomCode}/turnConfig`).once('value');
+        if (snap.exists()) cfg = snap.val() || cfg;
+      } catch (_) {}
+    }
+    if (cfg && cfg.domain && cfg.apiKey) {
+      try {
+        const cleanDomain = cfg.domain.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+        const res = await fetch(`https://${cleanDomain}/api/v1/turn/credentials?apiKey=${encodeURIComponent(cfg.apiKey)}`);
+        if (res.ok) {
+          const list = await res.json();
+          if (Array.isArray(list) && list.length) {
+            activeIceServers = [...list, ...BASE_ICE_SERVERS];
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+    activeIceServers = [...BASE_ICE_SERVERS];
+  }
 
   const QUALITY_PRESETS = {
     '1080p': { width: 1920, height: 1080, fps: 30, bitrate: 2500000 },
@@ -1077,7 +1101,7 @@
   firebase.initializeApp({ databaseURL: FIREBASE_DB_URL, projectId: "muziksohbet" });
   const db = firebase.database();
 
-  // --- TEMA YÖNETİMİ ---
+  // --- TEMA ---
   const THEME_META = {
     light: { label: 'Beyaz Tema', color: '#f4f6f9' },
     dark: { label: 'Koyu Tema', color: '#111318' },
@@ -1089,8 +1113,7 @@
   if (!THEME_META[currentTheme]) currentTheme = 'dark';
 
   function applyTheme(themeKey) {
-    currentTheme = themeKey;
-    localStorage.setItem('ms_theme', themeKey);
+    currentTheme = themeKey; localStorage.setItem('ms_theme', themeKey);
     document.documentElement.setAttribute('data-theme', themeKey);
     document.getElementById('metaThemeColor').setAttribute('content', THEME_META[themeKey].color);
     document.querySelectorAll('.themeLabelSync').forEach(el => { el.textContent = THEME_META[themeKey].label; });
@@ -1102,7 +1125,7 @@
   document.getElementById('dashThemeCycleBtn').addEventListener('click', cycleTheme);
   applyTheme(currentTheme);
 
-  // --- PWA KURULUM ---
+  // --- PWA ---
   let deferredInstallPrompt = null;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('installBanner').style.display = 'flex'; });
@@ -1112,21 +1135,12 @@
     deferredInstallPrompt = null; document.getElementById('installBanner').style.display = 'none';
   });
 
-  // --- DURUM DEĞİŞKENLERİ ---
+  // --- DURUM ---
   const myPeerId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-  let authUser = null; // { username, displayName, email }
-  let pendingJoinRoom = null;
-  let studyLogs = [];
-  let recentRooms = [];
+  let authUser = null, pendingJoinRoom = null, studyLogs = [], recentRooms = [];
+  let currentRoom = null, preMicOn = false, preCamOn = true, micEnabled = false, camEnabled = true;
+  let facingMode = 'user', btSafeMode = true, shareMode = 'none';
 
-  let currentRoom = null;
-  let preMicOn = false, preCamOn = true;
-  let micEnabled = false, camEnabled = true;
-  let facingMode = 'user';
-  let btSafeMode = true;
-  let shareMode = 'none';
-
-  // Medya İyileştirme & Cihaz Ayarları
   let videoQuality = localStorage.getItem('ersa_vqual') || '720p';
   let videoEnhance = localStorage.getItem('ersa_venh') === '1';
   let mirrorLocalCam = localStorage.getItem('ersa_mirror') !== '0';
@@ -1134,11 +1148,9 @@
   let soundAlertsEnabled = localStorage.getItem('ersa_salert') !== '0';
   let selectedCamId = '', selectedMicId = '', selectedSpkId = '';
 
-  let rawCamTrack = null, localCamTrack = null;
-  let enhanceTimer = null, enhanceVideoEl = null, enhanceCanvas = null;
+  let rawCamTrack = null, localCamTrack = null, enhanceTimer = null, enhanceVideoEl = null, enhanceCanvas = null;
   let rawMicTrack = null, localAudioTrack = null, micDspCtx = null;
-  let screenVideoTrack = null, screenAudioTrack = null;
-  let viewerStreamTrack = null, viewerKeepAliveTimer = null, mixAudioCtx = null;
+  let screenVideoTrack = null, screenAudioTrack = null, viewerStreamTrack = null, viewerKeepAliveTimer = null, mixAudioCtx = null;
 
   const peers = {};
   let pinnedTileKey = null, panelOpen = false, activeTab = 'timerTab', unreadChats = 0;
@@ -1146,12 +1158,8 @@
   let sharedTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let soloTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let lastLoggedKey = '', timerInterval = null;
+  let activePwOtp = null, activeForgotOtp = null;
 
-  // OTP geçici kodları
-  let activePwOtp = null; // { code, expiresAt }
-  let activeForgotOtp = null; // { username, email, code, expiresAt }
-
-  // Spotify Gömülü Oynatıcı
   let spotifyToken = localStorage.getItem('ms_sp_token') || null;
   let spotifyRefresh = localStorage.getItem('ms_sp_refresh') || null;
   let spotifyExpiry = Number(localStorage.getItem('ms_sp_exp') || 0);
@@ -1159,10 +1167,8 @@
   let userPlaylists = [];
   let currentEmbed = (() => { try { return JSON.parse(localStorage.getItem('ms_last_embed') || 'null') || DEFAULT_PLAYLISTS[0]; } catch (_) { return DEFAULT_PLAYLISTS[0]; } })();
 
-  // --- YARDIMCILAR ---
   function showToast(msg, ms = 3400) {
-    const box = document.getElementById('toastBox');
-    box.textContent = msg; box.style.display = 'block';
+    const box = document.getElementById('toastBox'); box.textContent = msg; box.style.display = 'block';
     clearTimeout(box._t); box._t = setTimeout(() => { box.style.display = 'none'; }, ms);
   }
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -1170,17 +1176,10 @@
   function formatMMSS(sec) { const s = Math.max(0, Math.floor(sec)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function formatDurationTr(totalMin) { if (totalMin < 60) return totalMin + ' dk'; const h = Math.floor(totalMin / 60), m = totalMin % 60; return m === 0 ? `${h} sa` : `${h} sa ${m} dk`; }
   function getInviteUrl(roomCode) { return `${BASE_URL}?room=${roomCode}`; }
-  function extractRoomCode(raw) {
-    const str = String(raw || '').trim();
-    const m = str.match(/[?&]room=(\d{6})/); if (m) return m[1];
-    const d = str.replace(/\D/g, ''); return d.length === 6 ? d : null;
-  }
+  function extractRoomCode(raw) { const str = String(raw || '').trim(); const m = str.match(/[?&]room=(\d{6})/); if (m) return m[1]; const d = str.replace(/\D/g, ''); return d.length === 6 ? d : null; }
   async function copyText(text, okMsg) {
     try { await navigator.clipboard.writeText(text); showToast(okMsg); }
-    catch (_) {
-      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(okMsg); } catch (__) {} ta.remove();
-    }
+    catch (_) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast(okMsg); } catch (__) {} ta.remove(); }
   }
   function playTone(freqs) {
     try {
@@ -1196,9 +1195,7 @@
       });
     } catch (_) {}
   }
-  function sendNotification(title, body) {
-    if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, icon: 'icon.svg' }); } catch (_) {} }
-  }
+  function sendNotification(title, body) { if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, icon: 'icon.svg' }); } catch (_) {} } }
   function updateLiveClock() { document.getElementById('liveClockText').textContent = new Date().toTimeString().slice(0, 5); }
   setInterval(updateLiveClock, 15000); updateLiveClock();
 
@@ -1210,17 +1207,9 @@
     let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(16);
   }
-
   async function sendVerificationEmail(toEmail, toName, code) {
-    if (!EMAIL_OTP_READY || !window.emailjs) {
-      throw new Error('EMAILJS_NOT_CONFIGURED');
-    }
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-      to_email: toEmail,
-      to_name: toName || 'Kullanıcı',
-      code: code,
-      app_name: 'Ersa Teams'
-    });
+    if (!EMAIL_OTP_READY || !window.emailjs) throw new Error('EMAILJS_NOT_CONFIGURED');
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, { to_email: toEmail, to_name: toName || 'Kullanıcı', code, app_name: 'Ersa Teams' });
   }
 
   // ============================================================
@@ -1238,12 +1227,10 @@
   }
   document.getElementById('tabLoginModeBtn').addEventListener('click', () => setAuthMode('login'));
   document.getElementById('tabRegisterModeBtn').addEventListener('click', () => setAuthMode('register'));
-
   function showAuthError(msg) { const el = document.getElementById('authErrorBox'); el.textContent = msg; el.style.display = 'block'; }
 
   document.getElementById('authForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    document.getElementById('authErrorBox').style.display = 'none';
+    e.preventDefault(); document.getElementById('authErrorBox').style.display = 'none';
     const rawUser = document.getElementById('authUsername').value.trim().toLowerCase();
     const username = rawUser.replace(/[^a-z0-9_]/g, '');
     const password = document.getElementById('authPassword').value;
@@ -1254,14 +1241,9 @@
     if (password.length < 4) { showAuthError('Şifre en az 4 karakter olmalıdır.'); return; }
     if (authMode === 'register' && email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthError('Geçerli bir e-posta adresi gir.'); return; }
 
-    const btn = document.getElementById('authSubmitBtn');
-    btn.disabled = true; btn.textContent = 'Kontrol ediliyor...';
-
+    const btn = document.getElementById('authSubmitBtn'); btn.disabled = true; btn.textContent = 'Kontrol ediliyor...';
     try {
-      const pwHash = await hashPassword(password);
-      const accRef = db.ref(`accounts/${username}`);
-      const snap = await accRef.once('value');
-
+      const pwHash = await hashPassword(password), accRef = db.ref(`accounts/${username}`), snap = await accRef.once('value');
       if (authMode === 'register') {
         if (snap.exists()) { showAuthError('Bu kullanıcı adı alınmış.'); btn.disabled = false; setAuthMode('register'); return; }
         const finalName = displayName || username;
@@ -1273,101 +1255,65 @@
         if (data.passwordHash !== pwHash) { showAuthError('Şifre hatalı.'); btn.disabled = false; setAuthMode('login'); return; }
         completeLogin({ username: data.username || username, displayName: data.displayName || username, email: data.email || '' });
       }
-    } catch (_) {
-      showAuthError('Sunucuya bağlanılamadı.'); btn.disabled = false; setAuthMode(authMode);
-    }
+    } catch (_) { showAuthError('Sunucuya bağlanılamadı.'); btn.disabled = false; setAuthMode(authMode); }
   });
 
-  // Şifremi Unuttum (E-posta Doğrulama Kodu)
-  document.getElementById('openForgotBtn').addEventListener('click', () => {
-    document.getElementById('forgotStep2').style.display = 'none';
-    document.getElementById('forgotModal').classList.add('active');
-  });
+  document.getElementById('openForgotBtn').addEventListener('click', () => { document.getElementById('forgotStep2').style.display = 'none'; document.getElementById('forgotModal').classList.add('active'); });
   document.getElementById('closeForgotModalBtn').addEventListener('click', () => document.getElementById('forgotModal').classList.remove('active'));
   document.getElementById('sendForgotCodeBtn').addEventListener('click', async () => {
     const u = document.getElementById('forgotUserInp').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
     const em = document.getElementById('forgotEmailInp').value.trim().toLowerCase();
     if (!u || !em) { showToast('Kullanıcı adı ve kayıtlı e-posta adresini yaz'); return; }
-    if (!EMAIL_OTP_READY) { showToast('E-posta gönderimi için kodun başındaki EmailJS anahtarlarını doldurmalısın'); return; }
+    if (!EMAIL_OTP_READY) { showToast('E-posta gönderimi için EmailJS anahtarları tanımlanmalı'); return; }
     try {
       const snap = await db.ref(`accounts/${u}`).once('value');
       if (!snap.exists()) { showToast('Bu kullanıcı adıyla hesap bulunamadı'); return; }
       const acc = snap.val();
-      if (!acc.email || acc.email.toLowerCase() !== em) { showToast('Girdiğin e-posta bu hesapla eşleşmiyor'); return; }
+      if (!acc.email || acc.email.toLowerCase() !== em) { showToast('E-posta adresi hesapla eşleşmiyor'); return; }
       const code = String(Math.floor(100000 + Math.random() * 900000));
       await sendVerificationEmail(em, acc.displayName || u, code);
-      activeForgotOtp = { username: u, email: em, code, expiresAt: Date.now() + 10 * 60 * 1000 };
+      activeForgotOtp = { username: u, email: em, code, expiresAt: Date.now() + 600000 };
       document.getElementById('forgotStep2').style.display = 'flex';
-      showToast('6 haneli doğrulama kodu e-posta adresine gönderildi');
-    } catch (_) { showToast('Doğrulama e-postası gönderilemedi; EmailJS ayarlarını kontrol et'); }
+      showToast('6 haneli doğrulama kodu gönderildi');
+    } catch (_) { showToast('Doğrulama e-postası gönderilemedi'); }
   });
   document.getElementById('confirmForgotResetBtn').addEventListener('click', async () => {
-    if (!activeForgotOtp || Date.now() > activeForgotOtp.expiresAt) { showToast('Kodun süresi doldu, yeniden kod iste'); return; }
-    const entered = document.getElementById('forgotCodeInp').value.trim();
-    const newPass = document.getElementById('forgotNewPassInp').value;
-    if (entered !== activeForgotOtp.code) { showToast('Doğrulama kodu hatalı'); return; }
-    if (newPass.length < 4) { showToast('Yeni şifre en az 4 karakter olmalı'); return; }
-    const newHash = await hashPassword(newPass);
-    await db.ref(`accounts/${activeForgotOtp.username}/passwordHash`).set(newHash);
-    activeForgotOtp = null;
-    document.getElementById('forgotModal').classList.remove('active');
-    showToast('Şifren güncellendi! Yeni şifrenle giriş yapabilirsin.');
+    if (!activeForgotOtp || Date.now() > activeForgotOtp.expiresAt) { showToast('Kodun süresi doldu'); return; }
+    if (document.getElementById('forgotCodeInp').value.trim() !== activeForgotOtp.code) { showToast('Kod hatalı'); return; }
+    const np = document.getElementById('forgotNewPassInp').value;
+    if (np.length < 4) { showToast('Yeni şifre en az 4 karakter olmalı'); return; }
+    await db.ref(`accounts/${activeForgotOtp.username}/passwordHash`).set(await hashPassword(np));
+    activeForgotOtp = null; document.getElementById('forgotModal').classList.remove('active');
+    showToast('Şifren güncellendi! Giriş yapabilirsin.');
   });
 
   async function completeLogin(userObj) {
-    authUser = userObj;
-    localStorage.setItem('ms_auth_user', JSON.stringify(userObj));
-    document.getElementById('authPassword').value = '';
-    document.getElementById('authSubmitBtn').disabled = false;
-    setAuthMode(authMode);
-
-    document.getElementById('authView').style.display = 'none';
-    document.getElementById('dashboardView').style.display = 'flex';
-    updateUserProfileUI();
-    updateEmailOtpSettingsUI();
-    await loadAccountDataFromCloud();
-    initHubChat();
-
-    if (pendingJoinRoom) {
-      const r = pendingJoinRoom; pendingJoinRoom = null;
-      document.getElementById('pendingInviteBanner').style.display = 'none';
-      enterRoom(r);
-    }
+    authUser = userObj; localStorage.setItem('ms_auth_user', JSON.stringify(userObj));
+    document.getElementById('authPassword').value = ''; document.getElementById('authSubmitBtn').disabled = false; setAuthMode(authMode);
+    document.getElementById('authView').style.display = 'none'; document.getElementById('dashboardView').style.display = 'flex';
+    updateUserProfileUI(); updateEmailOtpSettingsUI();
+    await loadAccountDataFromCloud(); initHubChat();
+    if (pendingJoinRoom) { const r = pendingJoinRoom; pendingJoinRoom = null; document.getElementById('pendingInviteBanner').style.display = 'none'; enterRoom(r); }
   }
-
   function updateUserProfileUI() {
     if (!authUser) return;
-    const init = (authUser.displayName || authUser.username || 'U').trim().charAt(0).toUpperCase();
-    document.getElementById('railAvatar').textContent = init;
+    document.getElementById('railAvatar').textContent = (authUser.displayName || authUser.username || 'U').trim().charAt(0).toUpperCase();
     document.getElementById('railDisplayName').textContent = authUser.displayName;
     document.getElementById('railUsername').textContent = '@' + authUser.username;
     document.getElementById('settingsDisplayName').value = authUser.displayName;
     document.getElementById('settingsEmail').value = authUser.email || '';
     document.getElementById('settingsUsernameText').textContent = '@' + authUser.username;
   }
-
   function updateEmailOtpSettingsUI() {
-    const badge = document.getElementById('emailOtpStatusBadge');
-    const otpWrap = document.getElementById('emailOtpControls');
-    const sub = document.getElementById('pwChangeSubText');
+    const badge = document.getElementById('emailOtpStatusBadge'), otpWrap = document.getElementById('emailOtpControls'), sub = document.getElementById('pwChangeSubText');
     if (EMAIL_OTP_READY && authUser?.email) {
-      badge.textContent = 'E-posta Doğrulama Aktif';
-      badge.style.background = 'var(--green-soft)'; badge.style.color = 'var(--green)';
-      otpWrap.style.display = 'block';
-      sub.textContent = `Şifre değişikliğinde ${authUser.email} adresine 6 haneli doğrulama kodu gönderilir.`;
-    } else if (EMAIL_OTP_READY) {
-      badge.textContent = 'E-posta Gerekli';
-      badge.style.background = 'var(--amber-soft)'; badge.style.color = 'var(--amber)';
-      otpWrap.style.display = 'none';
-      sub.textContent = 'E-posta kodlu doğrulama için yukarıdan bir e-posta adresi kaydet. Şimdilik mevcut şifrenle güncelleyebilirsin.';
+      badge.textContent = 'E-posta Doğrulama Aktif'; badge.style.background = 'var(--green-soft)'; badge.style.color = 'var(--green)';
+      otpWrap.style.display = 'block'; sub.textContent = `Şifre değişikliğinde ${authUser.email} adresine 6 haneli doğrulama kodu gönderilir.`;
     } else {
-      badge.textContent = 'Mevcut Şifre Doğrulamalı';
-      badge.style.background = 'var(--accent-soft)'; badge.style.color = 'var(--accent)';
-      otpWrap.style.display = 'none';
-      sub.textContent = 'Mevcut şifreni doğrulayarak anında yeni şifre belirleyebilirsin (EmailJS eklendiğinde 6 haneli e-posta kodu otomatik açılır).';
+      badge.textContent = 'Mevcut Şifre Doğrulamalı'; badge.style.background = 'var(--accent-soft)'; badge.style.color = 'var(--accent)';
+      otpWrap.style.display = 'none'; sub.textContent = 'Mevcut şifreni doğrulayarak yeni şifre belirleyebilirsin.';
     }
   }
-
   async function loadAccountDataFromCloud() {
     if (!authUser) return;
     const localKey = 'ms_logs_' + authUser.username;
@@ -1378,128 +1324,85 @@
       if (snap.exists()) {
         const d = snap.val();
         if (d.email !== undefined) { authUser.email = d.email; localStorage.setItem('ms_auth_user', JSON.stringify(authUser)); updateUserProfileUI(); updateEmailOtpSettingsUI(); }
-        if (Array.isArray(d.studyLogs) && d.studyLogs.length >= studyLogs.length) {
-          studyLogs = d.studyLogs; localStorage.setItem(localKey, JSON.stringify(studyLogs));
-        }
+        if (d.turnConfig) { customMetered = d.turnConfig; localStorage.setItem('ersa_turn_cfg', JSON.stringify(customMetered)); }
+        if (Array.isArray(d.studyLogs) && d.studyLogs.length >= studyLogs.length) { studyLogs = d.studyLogs; localStorage.setItem(localKey, JSON.stringify(studyLogs)); }
       }
     } catch (_) {}
+    document.getElementById('customMeteredDomainInp').value = customMetered.domain || '';
+    document.getElementById('customMeteredKeyInp').value = customMetered.apiKey || '';
     renderReport(); renderRecentRooms();
   }
 
-  // Profil & E-posta Kaydet
   document.getElementById('saveProfileBtn').addEventListener('click', async () => {
     if (!authUser) return;
-    const newName = document.getElementById('settingsDisplayName').value.trim();
-    const newEmail = document.getElementById('settingsEmail').value.trim().toLowerCase();
+    const newName = document.getElementById('settingsDisplayName').value.trim(), newEmail = document.getElementById('settingsEmail').value.trim().toLowerCase();
     if (!newName) { showToast('Ad soyad boş olamaz'); return; }
     if (newEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) { showToast('Geçerli bir e-posta adresi gir'); return; }
-    authUser.displayName = newName; authUser.email = newEmail;
-    localStorage.setItem('ms_auth_user', JSON.stringify(authUser));
+    authUser.displayName = newName; authUser.email = newEmail; localStorage.setItem('ms_auth_user', JSON.stringify(authUser));
     await db.ref(`accounts/${authUser.username}`).update({ displayName: newName, email: newEmail }).catch(() => {});
-    updateUserProfileUI(); updateEmailOtpSettingsUI();
-    showToast('Profil ve e-posta bilgilerin kaydedildi');
+    updateUserProfileUI(); updateEmailOtpSettingsUI(); showToast('Profil bilgilerin kaydedildi');
   });
 
-  // Kullanıcı Adı Değiştirme (Güvenli Taşıma)
   document.getElementById('changeUsernameBtn').addEventListener('click', async () => {
     if (!authUser) return;
-    const rawNew = document.getElementById('newUsernameInput').value.trim().toLowerCase();
-    const newU = rawNew.replace(/[^a-z0-9_]/g, '');
-    const pass = document.getElementById('usernameChangePass').value;
-    const oldU = authUser.username;
-
+    const rawNew = document.getElementById('newUsernameInput').value.trim().toLowerCase(), newU = rawNew.replace(/[^a-z0-9_]/g, '');
+    const pass = document.getElementById('usernameChangePass').value, oldU = authUser.username;
     if (newU.length < 3 || newU !== rawNew) { showToast('Yeni kullanıcı adı en az 3 karakter ve sadece harf, rakam, _ olmalı'); return; }
     if (newU === oldU) { showToast('Zaten bu kullanıcı adını kullanıyorsun'); return; }
     if (!pass) { showToast('Onay için mevcut şifreni gir'); return; }
-
     try {
-      const oldSnap = await db.ref(`accounts/${oldU}`).once('value');
-      if (!oldSnap.exists()) return;
+      const oldSnap = await db.ref(`accounts/${oldU}`).once('value'); if (!oldSnap.exists()) return;
       const oldData = oldSnap.val();
       if (oldData.passwordHash !== await hashPassword(pass)) { showToast('Mevcut şifre hatalı'); return; }
-
-      const targetSnap = await db.ref(`accounts/${newU}`).once('value');
-      if (targetSnap.exists()) { showToast(`@${newU} kullanıcı adı başkası tarafından alınmış`); return; }
-
-      // Yeni hesaba verileri taşı
-      const newData = { ...oldData, username: newU };
-      await db.ref(`accounts/${newU}`).set(newData);
-
-      // DM bağlantılarını ve sohbet geçmişini taşı
+      if ((await db.ref(`accounts/${newU}`).once('value')).exists()) { showToast(`@${newU} alınmış`); return; }
+      await db.ref(`accounts/${newU}`).set({ ...oldData, username: newU });
       const contacts = oldData.dmContacts || {};
       for (const friendU of Object.keys(contacts)) {
-        const oldDmId = [oldU, friendU].sort().join('__');
-        const newDmId = [newU, friendU].sort().join('__');
+        const oldDmId = [oldU, friendU].sort().join('__'), newDmId = [newU, friendU].sort().join('__');
         const dmSnap = await db.ref(`hubChats/dm/${oldDmId}`).once('value');
-        if (dmSnap.exists()) {
-          await db.ref(`hubChats/dm/${newDmId}`).set(dmSnap.val());
-          await db.ref(`hubChats/dm/${oldDmId}`).remove();
-        }
+        if (dmSnap.exists()) { await db.ref(`hubChats/dm/${newDmId}`).set(dmSnap.val()); await db.ref(`hubChats/dm/${oldDmId}`).remove(); }
         await db.ref(`accounts/${friendU}/dmContacts/${oldU}`).remove();
         await db.ref(`accounts/${friendU}/dmContacts/${newU}`).set({ displayName: authUser.displayName });
       }
-
       await db.ref(`accounts/${oldU}`).remove();
-
-      // Yerel verileri yeni kullanıcı adına geçir
-      localStorage.setItem('ms_logs_' + newU, JSON.stringify(studyLogs));
-      localStorage.setItem('ms_recent_' + newU, JSON.stringify(recentRooms));
-      authUser.username = newU;
-      localStorage.setItem('ms_auth_user', JSON.stringify(authUser));
-      document.getElementById('newUsernameInput').value = '';
-      document.getElementById('usernameChangePass').value = '';
-      updateUserProfileUI();
-      initHubChat();
-      showToast(`Kullanıcı adın @${newU} olarak güncellendi!`);
+      localStorage.setItem('ms_logs_' + newU, JSON.stringify(studyLogs)); localStorage.setItem('ms_recent_' + newU, JSON.stringify(recentRooms));
+      authUser.username = newU; localStorage.setItem('ms_auth_user', JSON.stringify(authUser));
+      document.getElementById('newUsernameInput').value = ''; document.getElementById('usernameChangePass').value = '';
+      updateUserProfileUI(); initHubChat(); showToast(`Kullanıcı adın @${newU} olarak güncellendi!`);
     } catch (_) { showToast('Kullanıcı adı değiştirilirken hata oluştu'); }
   });
 
-  // Şifre Değiştirme (+ E-posta OTP)
   document.getElementById('sendPwOtpBtn').addEventListener('click', async () => {
-    if (!authUser?.email) { showToast('Önce yukarıdan e-posta adresini kaydet'); return; }
+    if (!authUser?.email) { showToast('Önce e-posta adresini kaydet'); return; }
     try {
       const code = String(Math.floor(100000 + Math.random() * 900000));
       await sendVerificationEmail(authUser.email, authUser.displayName, code);
-      activePwOtp = { code, expiresAt: Date.now() + 10 * 60 * 1000 };
-      showToast(`6 haneli doğrulama kodu ${authUser.email} adresine gönderildi`);
+      activePwOtp = { code, expiresAt: Date.now() + 600000 }; showToast(`Kod ${authUser.email} adresine gönderildi`);
     } catch (_) { showToast('Doğrulama kodu gönderilemedi'); }
   });
-
   document.getElementById('changePasswordBtn').addEventListener('click', async () => {
     if (!authUser) return;
-    const curP = document.getElementById('curPassInput').value;
-    const newP = document.getElementById('newPassInput').value;
+    const curP = document.getElementById('curPassInput').value, newP = document.getElementById('newPassInput').value;
     if (!curP || newP.length < 4) { showToast('Mevcut şifreni ve en az 4 karakterli yeni şifreni gir'); return; }
-
     if (EMAIL_OTP_READY && authUser.email) {
       const codeIn = document.getElementById('pwOtpCodeInput').value.trim();
-      if (!activePwOtp || Date.now() > activePwOtp.expiresAt || codeIn !== activePwOtp.code) {
-        showToast('Önce e-postana gönderilen 6 haneli doğrulama kodunu doğru gir');
-        return;
-      }
+      if (!activePwOtp || Date.now() > activePwOtp.expiresAt || codeIn !== activePwOtp.code) { showToast('Doğrulama kodunu doğru gir'); return; }
     }
-
     try {
       const snap = await db.ref(`accounts/${authUser.username}/passwordHash`).once('value');
       if (snap.val() !== await hashPassword(curP)) { showToast('Mevcut şifre hatalı'); return; }
       await db.ref(`accounts/${authUser.username}/passwordHash`).set(await hashPassword(newP));
-      activePwOtp = null;
-      document.getElementById('curPassInput').value = '';
-      document.getElementById('newPassInput').value = '';
-      document.getElementById('pwOtpCodeInput').value = '';
+      activePwOtp = null; document.getElementById('curPassInput').value = ''; document.getElementById('newPassInput').value = ''; document.getElementById('pwOtpCodeInput').value = '';
       showToast('Şifren başarıyla güncellendi!');
     } catch (_) { showToast('Şifre güncellenemedi'); }
   });
-
   document.getElementById('logoutBtn').addEventListener('click', () => {
     detachHubChatListeners(); authUser = null; localStorage.removeItem('ms_auth_user');
-    document.getElementById('dashboardView').style.display = 'none';
-    document.getElementById('authView').style.display = 'flex';
-    showToast('Hesaptan çıkış yapıldı');
+    document.getElementById('dashboardView').style.display = 'none'; document.getElementById('authView').style.display = 'flex';
   });
 
   // ============================================================
-  // 2. DASHBOARD & SOHBET MERKEZİ
+  // 2. DASHBOARD & SOHBET
   // ============================================================
   const DASH_TITLES = { dashMeet: 'Toplantılar', dashChat: 'Sohbet', dashReport: 'Çalışma Raporları', dashSettings: 'Hesap ve Ayarlar' };
   document.querySelectorAll('[data-dash]').forEach(btn => btn.addEventListener('click', () => {
@@ -1509,12 +1412,9 @@
     document.getElementById('dashPageTitle').textContent = DASH_TITLES[id] || '';
     if (id === 'dashReport') renderReport();
   }));
-
   function renderPreJoinChips() {
-    const m = document.getElementById('preMicBtn'); m.classList.toggle('active', preMicOn);
-    m.innerHTML = (preMicOn ? ICONS.mic : ICONS.micOff) + `<span>${preMicOn ? 'Mikrofon Açık' : 'Mikrofon Kapalı'}</span>`;
-    const c = document.getElementById('preCamBtn'); c.classList.toggle('active', preCamOn);
-    c.innerHTML = (preCamOn ? ICONS.cam : ICONS.camOff) + `<span>${preCamOn ? 'Kamera Açık' : 'Kamera Kapalı'}</span>`;
+    const m = document.getElementById('preMicBtn'); m.classList.toggle('active', preMicOn); m.innerHTML = (preMicOn ? ICONS.mic : ICONS.micOff) + `<span>${preMicOn ? 'Mikrofon Açık' : 'Mikrofon Kapalı'}</span>`;
+    const c = document.getElementById('preCamBtn'); c.classList.toggle('active', preCamOn); c.innerHTML = (preCamOn ? ICONS.cam : ICONS.camOff) + `<span>${preCamOn ? 'Kamera Açık' : 'Kamera Kapalı'}</span>`;
   }
   document.getElementById('preMicBtn').addEventListener('click', () => { preMicOn = !preMicOn; renderPreJoinChips(); });
   document.getElementById('preCamBtn').addEventListener('click', () => { preCamOn = !preCamOn; renderPreJoinChips(); });
@@ -1542,35 +1442,22 @@
   function saveRecentRoom(code) {
     if (!authUser) return;
     recentRooms = [{ code, time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }), date: new Date().toLocaleDateString('tr-TR') }, ...recentRooms.filter(r => r.code !== code)].slice(0, 6);
-    localStorage.setItem('ms_recent_' + authUser.username, JSON.stringify(recentRooms));
-    renderRecentRooms();
+    localStorage.setItem('ms_recent_' + authUser.username, JSON.stringify(recentRooms)); renderRecentRooms();
   }
   function renderRecentRooms() {
     const el = document.getElementById('recentRoomsList');
     if (!recentRooms.length) { el.innerHTML = '<div style="font-size:12px;color:var(--muted);">Henüz bir toplantıya katılmadın.</div>'; return; }
-    el.innerHTML = recentRooms.map(r => `
-      <div class="recent-room-row">
-        <div><strong>Oda ${escapeHtml(r.code)}</strong><small>${escapeHtml(r.date)} • ${escapeHtml(r.time)}</small></div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn-secondary" style="padding:6px 10px;font-size:11px;" onclick="copyText(getInviteUrl('${r.code}'),'Davet bağlantısı kopyalandı')" type="button">Link</button>
-          <button class="btn-primary" style="padding:6px 12px;font-size:11px;" onclick="enterRoom('${r.code}')" type="button">Katıl</button>
-        </div>
-      </div>`).join('');
+    el.innerHTML = recentRooms.map(r => `<div class="recent-room-row"><div><strong>Oda ${escapeHtml(r.code)}</strong><small>${escapeHtml(r.date)} • ${escapeHtml(r.time)}</small></div><div style="display:flex;gap:6px;"><button class="btn-secondary" style="padding:6px 10px;font-size:11px;" onclick="copyText(getInviteUrl('${r.code}'),'Davet bağlantısı kopyalandı')" type="button">Link</button><button class="btn-primary" style="padding:6px 12px;font-size:11px;" onclick="enterRoom('${r.code}')" type="button">Katıl</button></div></div>`).join('');
   }
   document.getElementById('clearRecentRoomsBtn').addEventListener('click', () => { recentRooms = []; if (authUser) localStorage.removeItem('ms_recent_' + authUser.username); renderRecentRooms(); });
 
-  // Hub Chat
   let activeHubChannel = { type: 'general', id: 'general', title: 'Genel Çalışma Sohbeti', sub: 'Tüm hesaplara açık çalışma kanalı' };
   let hubChatRef = null, dmListRef = null, userDmContacts = [];
   function detachHubChatListeners() { if (hubChatRef) { hubChatRef.off(); hubChatRef = null; } if (dmListRef) { dmListRef.off(); dmListRef = null; } }
   function initHubChat() {
     if (!authUser) return; detachHubChatListeners();
     dmListRef = db.ref(`accounts/${authUser.username}/dmContacts`);
-    dmListRef.on('value', (snap) => {
-      const val = snap.val() || {};
-      userDmContacts = Object.keys(val).map(u => ({ username: u, displayName: val[u].displayName || u }));
-      renderHubChannels();
-    });
+    dmListRef.on('value', (snap) => { const val = snap.val() || {}; userDmContacts = Object.keys(val).map(u => ({ username: u, displayName: val[u].displayName || u })); renderHubChannels(); });
     selectHubChannel(activeHubChannel);
   }
   function renderHubChannels() {
@@ -1582,10 +1469,7 @@
     });
     list.innerHTML = html;
     list.querySelectorAll('[data-ch="general"]').forEach(b => b.onclick = () => selectHubChannel({ type: 'general', id: 'general', title: 'Genel Çalışma Sohbeti', sub: 'Tüm hesaplara açık çalışma kanalı' }));
-    list.querySelectorAll('[data-dm-user]').forEach(b => b.onclick = () => {
-      const u = b.dataset.dmUser, n = b.dataset.dmName;
-      selectHubChannel({ type: 'dm', id: [authUser.username, u].sort().join('__'), targetUser: u, title: n, sub: '@' + u + ' ile özel sohbet' });
-    });
+    list.querySelectorAll('[data-dm-user]').forEach(b => b.onclick = () => { const u = b.dataset.dmUser, n = b.dataset.dmName; selectHubChannel({ type: 'dm', id: [authUser.username, u].sort().join('__'), targetUser: u, title: n, sub: '@' + u + ' ile özel sohbet' }); });
   }
   function selectHubChannel(ch) {
     activeHubChannel = ch; renderHubChannels();
@@ -1612,8 +1496,7 @@
       const tn = snap.val() || target;
       await db.ref(`accounts/${authUser.username}/dmContacts/${target}`).set({ displayName: tn });
       await db.ref(`accounts/${target}/dmContacts/${authUser.username}`).set({ displayName: authUser.displayName });
-      inp.value = '';
-      selectHubChannel({ type: 'dm', id: [authUser.username, target].sort().join('__'), targetUser: target, title: tn, sub: '@' + target + ' ile özel sohbet' });
+      inp.value = ''; selectHubChannel({ type: 'dm', id: [authUser.username, target].sort().join('__'), targetUser: target, title: tn, sub: '@' + target + ' ile özel sohbet' });
     } catch (_) { showToast('Sohbet başlatılamadı'); }
   });
   function pushHubMessage(text, inviteRoom = '') {
@@ -1629,7 +1512,7 @@
   });
 
   // ============================================================
-  // 3. TOPLANTI ODASI, GÖRÜNTÜ İYİLEŞTİRME & GÜRÜLTÜ TEMİZLEME
+  // 3. TOPLANTI ODASI, AĞ YENİLEME & MEDYA İYİLEŞTİRME
   // ============================================================
   document.getElementById('videoQualitySelect').value = videoQuality;
   document.getElementById('videoEnhanceToggle').checked = videoEnhance;
@@ -1648,11 +1531,16 @@
     document.getElementById('roomCodeText').textContent = roomCode;
     document.getElementById('barRoomLabel').textContent = 'Oda ' + roomCode;
 
+    // Özel TURN yapılandırması varsa odaya paylaş ve ICE sunucularını hazırla
+    if (customMetered.domain && customMetered.apiKey) {
+      db.ref(`rooms/${roomCode}/turnConfig`).set(customMetered).catch(() => {});
+    }
+    await resolveIceServers(roomCode);
+
     if (camEnabled) await startCamera();
     if (micEnabled) await startMic();
 
-    populateMediaDevices();
-    updateControlButtons(); renderVideoGrid(); renderPeerMixer();
+    populateMediaDevices(); updateControlButtons(); renderVideoGrid(); renderPeerMixer();
     connectFirebaseRoom(roomCode); startTimerLoop(); renderReport();
     renderPlaylistDropdown(); loadSpotifyEmbed(currentEmbed, false);
     if (spotifyToken || spotifyRefresh) fetchUserPlaylists();
@@ -1662,24 +1550,13 @@
     if (!navigator.mediaDevices?.enumerateDevices) return;
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
-      const cams = devices.filter(d => d.kind === 'videoinput');
-      const mics = devices.filter(d => d.kind === 'audioinput');
-      const spks = devices.filter(d => d.kind === 'audiooutput');
-
       const fill = (selId, arr, curVal, defTxt) => {
-        const sel = document.getElementById(selId);
-        sel.innerHTML = `<option value="">${defTxt}</option>`;
-        arr.forEach((d, i) => {
-          const opt = document.createElement('option');
-          opt.value = d.deviceId;
-          opt.textContent = d.label || `${defTxt} #${i + 1}`;
-          if (d.deviceId === curVal) opt.selected = true;
-          sel.appendChild(opt);
-        });
+        const sel = document.getElementById(selId); sel.innerHTML = `<option value="">${defTxt}</option>`;
+        arr.forEach((d, i) => { const opt = document.createElement('option'); opt.value = d.deviceId; opt.textContent = d.label || `${defTxt} #${i + 1}`; if (d.deviceId === curVal) opt.selected = true; sel.appendChild(opt); });
       };
-      fill('camDeviceSelect', cams, selectedCamId, 'Varsayılan Kamera');
-      fill('micDeviceSelect', mics, selectedMicId, 'Varsayılan Mikrofon');
-      fill('spkDeviceSelect', spks, selectedSpkId, 'Varsayılan Ses Çıkışı');
+      fill('camDeviceSelect', devices.filter(d => d.kind === 'videoinput'), selectedCamId, 'Varsayılan Kamera');
+      fill('micDeviceSelect', devices.filter(d => d.kind === 'audioinput'), selectedMicId, 'Varsayılan Mikrofon');
+      fill('spkDeviceSelect', devices.filter(d => d.kind === 'audiooutput'), selectedSpkId, 'Varsayılan Ses Çıkışı');
     } catch (_) {}
   }
 
@@ -1697,51 +1574,30 @@
     const videoConstraint = selectedCamId
       ? { deviceId: { exact: selectedCamId }, width: { ideal: q.width }, height: { ideal: q.height }, frameRate: { ideal: q.fps } }
       : { facingMode, width: { ideal: q.width }, height: { ideal: q.height }, frameRate: { ideal: q.fps } };
-
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint });
       rawCamTrack = stream.getVideoTracks()[0];
       if (rawCamTrack.contentHint !== undefined) rawCamTrack.contentHint = 'motion';
-
       if (videoEnhance) {
-        // Gerçek zamanlı Düşük Işık & Netlik İyileştirme Hattı (Karşı tarafa işlenmiş HD akış gider)
         enhanceVideoEl = document.createElement('video');
-        enhanceVideoEl.srcObject = new MediaStream([rawCamTrack]);
-        enhanceVideoEl.muted = true; enhanceVideoEl.playsInline = true;
+        enhanceVideoEl.srcObject = new MediaStream([rawCamTrack]); enhanceVideoEl.muted = true; enhanceVideoEl.playsInline = true;
         await enhanceVideoEl.play().catch(() => {});
-
         const s = rawCamTrack.getSettings();
-        enhanceCanvas = document.createElement('canvas');
-        enhanceCanvas.width = s.width || q.width;
-        enhanceCanvas.height = s.height || q.height;
+        enhanceCanvas = document.createElement('canvas'); enhanceCanvas.width = s.width || q.width; enhanceCanvas.height = s.height || q.height;
         const eCtx = enhanceCanvas.getContext('2d');
-
         enhanceTimer = setInterval(() => {
           if (!enhanceVideoEl || enhanceVideoEl.readyState < 2) return;
           eCtx.filter = 'brightness(1.15) contrast(1.1) saturate(1.08)';
           eCtx.drawImage(enhanceVideoEl, 0, 0, enhanceCanvas.width, enhanceCanvas.height);
         }, Math.round(1000 / q.fps));
-
         localCamTrack = enhanceCanvas.captureStream(q.fps).getVideoTracks()[0];
       } else {
         localCamTrack = rawCamTrack;
       }
-
-      camEnabled = true;
-      replaceCamTrackForAll(localCamTrack);
-      applyBitrateToAllPeers();
-      populateMediaDevices();
-    } catch (_) {
-      camEnabled = false;
-      showToast('Kameraya erişilemedi; cihaz seçimini veya izinleri kontrol et');
-    }
+      camEnabled = true; replaceCamTrackForAll(localCamTrack); applyBitrateToAllPeers(); populateMediaDevices();
+    } catch (_) { camEnabled = false; showToast('Kameraya erişilemedi; izinleri kontrol et'); }
   }
-
-  function stopCamera() {
-    cleanupCameraResources();
-    camEnabled = false;
-    replaceCamTrackForAll(null);
-  }
+  function stopCamera() { cleanupCameraResources(); camEnabled = false; replaceCamTrackForAll(null); }
 
   function cleanupMicResources() {
     if (micDspCtx) { micDspCtx.close().catch(() => {}); micDspCtx = null; }
@@ -1749,22 +1605,13 @@
     if (rawMicTrack) rawMicTrack.stop();
     localAudioTrack = null; rawMicTrack = null;
   }
-
   async function startMic() {
     cleanupMicResources();
-    const audioConstraint = {
-      ...(selectedMicId ? { deviceId: { exact: selectedMicId } } : {}),
-      echoCancellation: true,
-      noiseSuppression: noiseCleanEnabled,
-      autoGainControl: noiseCleanEnabled
-    };
-
+    const audioConstraint = { ...(selectedMicId ? { deviceId: { exact: selectedMicId } } : {}), echoCancellation: true, noiseSuppression: noiseCleanEnabled, autoGainControl: noiseCleanEnabled };
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
       rawMicTrack = stream.getAudioTracks()[0];
-
       if (noiseCleanEnabled) {
-        // Stüdyo Gürültü Temizleme Hattı (95Hz alt uğultu kesici + dinamik ses dengeleyici)
         try {
           micDspCtx = new (window.AudioContext || window.webkitAudioContext)();
           const src = micDspCtx.createMediaStreamSource(new MediaStream([rawMicTrack]));
@@ -1775,48 +1622,33 @@
           const dest = micDspCtx.createMediaStreamDestination();
           src.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(dest);
           localAudioTrack = dest.stream.getAudioTracks()[0];
-        } catch (_) {
-          localAudioTrack = rawMicTrack;
-        }
-      } else {
-        localAudioTrack = rawMicTrack;
-      }
-
-      micEnabled = true;
-      updateOutgoingAudioForAll();
-      populateMediaDevices();
-    } catch (_) {
-      micEnabled = false;
-      showToast('Mikrofona erişilemedi; izinleri kontrol et');
-    }
+        } catch (_) { localAudioTrack = rawMicTrack; }
+      } else { localAudioTrack = rawMicTrack; }
+      micEnabled = true; updateOutgoingAudioForAll(); populateMediaDevices();
+    } catch (_) { micEnabled = false; showToast('Mikrofona erişilemedi; izinleri kontrol et'); }
   }
-
   function stopMic() {
     micEnabled = false;
-    if (btSafeMode) cleanupMicResources();
-    else if (localAudioTrack) localAudioTrack.enabled = false;
+    if (btSafeMode) cleanupMicResources(); else if (localAudioTrack) localAudioTrack.enabled = false;
     updateOutgoingAudioForAll();
   }
 
   function applyBitrateToSender(sender) {
-    if (!sender || !sender.getParameters || !sender.setParameters) return;
+    if (!sender?.getParameters || !sender?.setParameters) return;
     const q = QUALITY_PRESETS[videoQuality] || QUALITY_PRESETS['720p'];
     try {
       const params = sender.getParameters();
-      if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+      if (!params.encodings?.length) params.encodings = [{}];
       params.encodings[0].maxBitrate = q.bitrate;
       params.degradationPreference = 'maintain-resolution';
       sender.setParameters(params).catch(() => {});
     } catch (_) {}
   }
-
-  function applyBitrateToAllPeers() {
-    Object.values(peers).forEach(p => applyBitrateToSender(p.camSender));
-  }
+  function applyBitrateToAllPeers() { Object.values(peers).forEach(p => applyBitrateToSender(p.camSender)); }
 
   function getActiveOutgoingAudioTrack() {
-    const activeMic = (micEnabled && localAudioTrack && localAudioTrack.readyState === 'live') ? localAudioTrack : null;
-    const activeScr = (shareMode === 'screen' && screenAudioTrack && screenAudioTrack.readyState === 'live') ? screenAudioTrack : null;
+    const activeMic = (micEnabled && localAudioTrack?.readyState === 'live') ? localAudioTrack : null;
+    const activeScr = (shareMode === 'screen' && screenAudioTrack?.readyState === 'live') ? screenAudioTrack : null;
     if (activeMic && activeScr) {
       try {
         if (mixAudioCtx) mixAudioCtx.close().catch(() => {});
@@ -1830,77 +1662,61 @@
     return activeScr || activeMic;
   }
   function getActiveShareVideoTrack() {
-    if (shareMode === 'screen' && screenVideoTrack && screenVideoTrack.readyState === 'live') return screenVideoTrack;
-    if (shareMode === 'viewer' && viewerStreamTrack && viewerStreamTrack.readyState === 'live') return viewerStreamTrack;
+    if (shareMode === 'screen' && screenVideoTrack?.readyState === 'live') return screenVideoTrack;
+    if (shareMode === 'viewer' && viewerStreamTrack?.readyState === 'live') return viewerStreamTrack;
     return null;
   }
-  function updateOutgoingAudioForAll() {
-    const track = getActiveOutgoingAudioTrack();
-    Object.values(peers).forEach(p => { if (p.audioSender) p.audioSender.replaceTrack(track).catch(() => {}); });
-    updateMyPresence();
-  }
-  function replaceCamTrackForAll(track) {
-    Object.values(peers).forEach(p => {
-      if (p.camSender) { p.camSender.replaceTrack(track).then(() => applyBitrateToSender(p.camSender)).catch(() => {}); }
-    });
-    renderVideoGrid(); updateMyPresence();
-  }
-  function replaceScreenTrackForAll(track) {
-    Object.values(peers).forEach(p => { if (p.screenSender) p.screenSender.replaceTrack(track).catch(() => {}); });
-    renderVideoGrid(); updateMyPresence();
-  }
+  function updateOutgoingAudioForAll() { const track = getActiveOutgoingAudioTrack(); Object.values(peers).forEach(p => p.audioSender?.replaceTrack(track).catch(() => {})); updateMyPresence(); }
+  function replaceCamTrackForAll(track) { Object.values(peers).forEach(p => p.camSender?.replaceTrack(track).then(() => applyBitrateToSender(p.camSender)).catch(() => {})); renderVideoGrid(); updateMyPresence(); }
+  function replaceScreenTrackForAll(track) { Object.values(peers).forEach(p => p.screenSender?.replaceTrack(track).catch(() => {})); renderVideoGrid(); updateMyPresence(); }
 
-  // Toplantı İçi Ayarlar Olayları
+  // Ayarlar Olayları
   document.querySelectorAll('[data-stab]').forEach(btn => btn.addEventListener('click', () => {
     const t = btn.dataset.stab;
     document.querySelectorAll('[data-stab]').forEach(b => b.classList.toggle('active', b.dataset.stab === t));
     document.querySelectorAll('.settings-pane').forEach(p => p.classList.toggle('active', p.id === t));
   }));
-  document.getElementById('camDeviceSelect').addEventListener('change', async (e) => {
-    selectedCamId = e.target.value;
-    if (camEnabled) await startCamera();
+  document.getElementById('camDeviceSelect').addEventListener('change', async (e) => { selectedCamId = e.target.value; if (camEnabled) await startCamera(); });
+  document.getElementById('videoQualitySelect').addEventListener('change', async (e) => { videoQuality = e.target.value; localStorage.setItem('ersa_vqual', videoQuality); if (camEnabled) await startCamera(); showToast(`Video kalitesi ${videoQuality.toUpperCase()} oldu`); });
+  document.getElementById('videoEnhanceToggle').addEventListener('change', async (e) => { videoEnhance = e.target.checked; localStorage.setItem('ersa_venh', videoEnhance ? '1' : '0'); if (camEnabled) await startCamera(); showToast(videoEnhance ? 'Düşük ışık iyileştirme açıldı' : 'Görüntü iyileştirme kapatıldı'); });
+  document.getElementById('mirrorToggle').addEventListener('change', (e) => { mirrorLocalCam = e.target.checked; localStorage.setItem('ersa_mirror', mirrorLocalCam ? '1' : '0'); renderVideoGrid(); });
+  document.getElementById('micDeviceSelect').addEventListener('change', async (e) => { selectedMicId = e.target.value; if (micEnabled) await startMic(); });
+  document.getElementById('spkDeviceSelect').addEventListener('change', (e) => { selectedSpkId = e.target.value; Object.values(peers).forEach(p => { if (p.audioEl?.setSinkId && selectedSpkId) p.audioEl.setSinkId(selectedSpkId).catch(() => {}); }); });
+  document.getElementById('noiseCleanToggle').addEventListener('change', async (e) => { noiseCleanEnabled = e.target.checked; localStorage.setItem('ersa_nclean', noiseCleanEnabled ? '1' : '0'); if (micEnabled) await startMic(); showToast(noiseCleanEnabled ? 'Gürültü temizleme aktif' : 'Gürültü temizleme kapatıldı'); });
+  document.getElementById('soundAlertsToggle').addEventListener('change', (e) => { soundAlertsEnabled = e.target.checked; localStorage.setItem('ersa_salert', soundAlertsEnabled ? '1' : '0'); });
+  document.getElementById('fullscreenToggleBtn').addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); });
+
+  document.getElementById('saveTurnConfigBtn').addEventListener('click', async () => {
+    const domain = document.getElementById('customMeteredDomainInp').value.trim();
+    const apiKey = document.getElementById('customMeteredKeyInp').value.trim();
+    customMetered = { domain, apiKey };
+    localStorage.setItem('ersa_turn_cfg', JSON.stringify(customMetered));
+    if (authUser) db.ref(`accounts/${authUser.username}/turnConfig`).set(customMetered).catch(() => {});
+    if (currentRoom) db.ref(`rooms/${currentRoom}/turnConfig`).set(customMetered).catch(() => {});
+    await resolveIceServers(currentRoom);
+    triggerAllPeersReconnect();
+    showToast('Özel TURN sunucusu kaydedildi ve bağlantı yenilendi');
   });
-  document.getElementById('videoQualitySelect').addEventListener('change', async (e) => {
-    videoQuality = e.target.value; localStorage.setItem('ersa_vqual', videoQuality);
-    if (camEnabled) await startCamera();
-    showToast(`Video kalitesi ${videoQuality.toUpperCase()} olarak ayarlandı`);
-  });
-  document.getElementById('videoEnhanceToggle').addEventListener('change', async (e) => {
-    videoEnhance = e.target.checked; localStorage.setItem('ersa_venh', videoEnhance ? '1' : '0');
-    if (camEnabled) await startCamera();
-    showToast(videoEnhance ? 'Düşük ışık ve netlik iyileştirme açıldı' : 'Görüntü iyileştirme kapatıldı');
-  });
-  document.getElementById('mirrorToggle').addEventListener('change', (e) => {
-    mirrorLocalCam = e.target.checked; localStorage.setItem('ersa_mirror', mirrorLocalCam ? '1' : '0');
-    renderVideoGrid();
-  });
-  document.getElementById('micDeviceSelect').addEventListener('change', async (e) => {
-    selectedMicId = e.target.value;
-    if (micEnabled) await startMic();
-  });
-  document.getElementById('spkDeviceSelect').addEventListener('change', (e) => {
-    selectedSpkId = e.target.value;
-    Object.values(peers).forEach(p => { if (p.audioEl && p.audioEl.setSinkId && selectedSpkId) p.audioEl.setSinkId(selectedSpkId).catch(() => {}); });
-  });
-  document.getElementById('noiseCleanToggle').addEventListener('change', async (e) => {
-    noiseCleanEnabled = e.target.checked; localStorage.setItem('ersa_nclean', noiseCleanEnabled ? '1' : '0');
-    if (micEnabled) await startMic();
-    showToast(noiseCleanEnabled ? 'Gelişmiş gürültü temizleme aktif' : 'Gürültü temizleme kapatıldı');
-  });
-  document.getElementById('soundAlertsToggle').addEventListener('change', (e) => {
-    soundAlertsEnabled = e.target.checked; localStorage.setItem('ersa_salert', soundAlertsEnabled ? '1' : '0');
-  });
-  document.getElementById('fullscreenToggleBtn').addEventListener('click', () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
+
+  function triggerAllPeersReconnect() {
+    const list = Object.values(peers);
+    if (!list.length) { showToast('Odada henüz başka katılımcı yok'); return; }
+    list.forEach(p => {
+      if (p.isOfferer) createAndSendOffer(p.id, true);
+      else sendSignal(p.id, 'restart_request', {});
+    });
+    showToast('Görüntü ve ses bağlantısı yenileniyor...');
+  }
+  document.getElementById('topReconnectBtn').addEventListener('click', triggerAllPeersReconnect);
+  document.getElementById('forceReconnectRoomBtn').addEventListener('click', () => {
+    document.getElementById('settingsModal').classList.remove('active');
+    triggerAllPeersReconnect();
   });
 
   // ============================================================
   // 4. HD PDF & FOTOĞRAF SUNUCU
   // ============================================================
-  const viewerCanvas = document.getElementById('viewerCanvas');
-  const viewerCtx = viewerCanvas.getContext('2d');
-  const viewerStage = document.getElementById('viewerStage');
+  const viewerCanvas = document.getElementById('viewerCanvas'), viewerCtx = viewerCanvas.getContext('2d'), viewerStage = document.getElementById('viewerStage');
   let viewerSourceType = 'none', pdfDoc = null, photoItems = [], viewerIndex = 1, viewerTotal = 0;
   let viewerZoom = 1, viewerPanX = 0, viewerPanY = 0, viewerRotation = 0, currentSourceCanvas = null;
 
@@ -1953,8 +1769,7 @@
     const srcW = currentSourceCanvas.width, srcH = currentSourceCanvas.height;
     const rotated = viewerRotation % 180 !== 0, effW = rotated ? srcH : srcW, effH = rotated ? srcW : srcH;
     const drawScale = Math.min((viewerCanvas.width - 24) / effW, (viewerCanvas.height - 24) / effH) * viewerZoom;
-    const maxPX = Math.max(0, (effW * drawScale - viewerCanvas.width) / 2 + 40);
-    const maxPY = Math.max(0, (effH * drawScale - viewerCanvas.height) / 2 + 40);
+    const maxPX = Math.max(0, (effW * drawScale - viewerCanvas.width) / 2 + 40), maxPY = Math.max(0, (effH * drawScale - viewerCanvas.height) / 2 + 40);
     viewerPanX = Math.max(-maxPX, Math.min(maxPX, viewerPanX)); viewerPanY = Math.max(-maxPY, Math.min(maxPY, viewerPanY));
     viewerCtx.translate(viewerCanvas.width / 2 + viewerPanX, viewerCanvas.height / 2 + viewerPanY);
     viewerCtx.rotate((viewerRotation * Math.PI) / 180);
@@ -2042,7 +1857,7 @@
   document.getElementById('viewerStopBtn').addEventListener('click', stopAllSharing);
 
   // ============================================================
-  // 5. FIREBASE ÇOKLU ODA & WEBRTC
+  // 5. FIREBASE ÇOKLU ODA & DAYANIKLI WEBRTC (TURN + OTOMATİK KURTARMA)
   // ============================================================
   let roomRefs = [];
   function updateMyPresence() {
@@ -2079,6 +1894,7 @@
     peersRef.on('child_removed', (snap) => {
       const pid = snap.key;
       if (peers[pid]) {
+        clearTimeout(peers[pid].disconnectTimer);
         peers[pid].pc.close(); peers[pid].audioEl?.remove(); delete peers[pid];
         if (pinnedTileKey?.startsWith(pid + '_')) pinnedTileKey = null;
         if (soundAlertsEnabled) playTone([440, 330]);
@@ -2090,7 +1906,9 @@
       if (!sig || !sig.from || sig.from === myPeerId) return;
       const peer = ensurePeerConnection(sig.from, { name: 'Katılımcı' }, myPeerId > sig.from);
       try {
-        if (sig.type === 'offer') {
+        if (sig.type === 'restart_request') {
+          if (peer.isOfferer) createAndSendOffer(sig.from, true);
+        } else if (sig.type === 'offer') {
           await peer.pc.setRemoteDescription(new RTCSessionDescription(sig.data));
           bindAnswererTransceivers(peer); await flushCandidates(peer);
           const ans = await peer.pc.createAnswer(); await peer.pc.setLocalDescription(ans);
@@ -2116,9 +1934,25 @@
     roomRefs = [peersRef, signalsRef, timerRef, chatRef];
   }
 
+  async function detectRouteType(peerObj) {
+    try {
+      const stats = await peerObj.pc.getStats();
+      let selectedPair = null;
+      stats.forEach(r => { if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) selectedPair = r; });
+      if (!selectedPair) stats.forEach(r => { if (r.type === 'candidate-pair' && r.state === 'succeeded') selectedPair = r; });
+      if (selectedPair) {
+        const localCand = stats.get(selectedPair.localCandidateId);
+        const remoteCand = stats.get(selectedPair.remoteCandidateId);
+        const isRelay = localCand?.candidateType === 'relay' || remoteCand?.candidateType === 'relay';
+        peerObj.routeType = isRelay ? 'relay' : 'direct';
+        renderVideoGrid();
+      }
+    } catch (_) {}
+  }
+
   function ensurePeerConnection(pid, meta, isOfferer) {
     if (peers[pid]) return peers[pid];
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
+    const pc = new RTCPeerConnection({ iceServers: activeIceServers, iceCandidatePoolSize: 6 });
     const audioEl = document.createElement('audio'); audioEl.autoplay = true; audioEl.playsInline = true; audioEl.volume = 1.0;
     if (selectedSpkId && audioEl.setSinkId) audioEl.setSinkId(selectedSpkId).catch(() => {});
     document.getElementById('remoteAudios').appendChild(audioEl);
@@ -2127,7 +1961,8 @@
       id: pid, pc, isOfferer, audioSender: null, camSender: null, screenSender: null,
       audioStream: new MediaStream(), camStream: new MediaStream(), screenStream: new MediaStream(),
       audioEl, pendingCandidates: [], name: meta.name || 'Katılımcı', camOn: !!meta.camOn,
-      micOn: !!meta.micOn, sharing: !!meta.sharing, shareLabel: meta.shareLabel || 'Ekran', volume: 1.0, iceState: 'new'
+      micOn: !!meta.micOn, sharing: !!meta.sharing, shareLabel: meta.shareLabel || 'Ekran',
+      volume: 1.0, iceState: 'new', routeType: '', disconnectTimer: null
     };
     peers[pid] = peerObj;
 
@@ -2146,7 +1981,26 @@
         renderVideoGrid();
       }
     };
-    pc.oniceconnectionstatechange = () => { peerObj.iceState = pc.iceConnectionState; if (pc.iceConnectionState === 'failed' && peerObj.isOfferer) createAndSendOffer(pid, true); renderVideoGrid(); };
+    pc.oniceconnectionstatechange = () => {
+      peerObj.iceState = pc.iceConnectionState;
+      clearTimeout(peerObj.disconnectTimer);
+
+      if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+        detectRouteType(peerObj);
+      } else if (pc.iceConnectionState === 'disconnected') {
+        // Mobil veri dalgalanmasında 4 saniye içinde düzelmezse otomatik ICE Restart yap
+        peerObj.disconnectTimer = setTimeout(() => {
+          if (peers[pid] && (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed')) {
+            if (peerObj.isOfferer) createAndSendOffer(pid, true);
+            else sendSignal(pid, 'restart_request', {});
+          }
+        }, 4000);
+      } else if (pc.iceConnectionState === 'failed') {
+        if (peerObj.isOfferer) createAndSendOffer(pid, true);
+        else sendSignal(pid, 'restart_request', {});
+      }
+      renderVideoGrid();
+    };
     if (peerObj.sharing) pinnedTileKey = pid + '_screen';
     renderVideoGrid(); renderPeerMixer(); return peerObj;
   }
@@ -2172,14 +2026,18 @@
   function sendSignal(targetPeerId, type, data) { if (currentRoom) db.ref(`rooms/${currentRoom}/signals/${targetPeerId}`).push({ from: myPeerId, type, data }); }
   function updatePeerCount() { document.getElementById('peerCountText').textContent = 1 + Object.keys(peers).length; }
 
-  // --- KAMERA IZGARASI ---
   function renderVideoGrid() {
     const grid = document.getElementById('videoGrid'), viewerActive = shareMode === 'viewer', myDisplay = authUser ? authUser.displayName : 'Sen';
-    const items = [{ key: 'local_cam', name: myDisplay + ' (Sen)', camOn: camEnabled, micOn: micEnabled, isScreen: false, isLocal: true, stream: (camEnabled && localCamTrack) ? new MediaStream([localCamTrack]) : null, statusTag: videoEnhance && camEnabled ? 'HD+' : '' }];
-    if (shareMode === 'screen' && screenVideoTrack) items.push({ key: 'local_screen', name: myDisplay + ' • Ekran', camOn: true, micOn: micEnabled, isScreen: true, isLocal: true, stream: new MediaStream([screenVideoTrack]), statusTag: 'Canlı' });
+    const items = [{ key: 'local_cam', name: myDisplay + ' (Sen)', camOn: camEnabled, micOn: micEnabled, isScreen: false, isLocal: true, stream: (camEnabled && localCamTrack) ? new MediaStream([localCamTrack]) : null, statusTag: videoEnhance && camEnabled ? 'HD+' : '', routeType: '' }];
+    if (shareMode === 'screen' && screenVideoTrack) items.push({ key: 'local_screen', name: myDisplay + ' • Ekran', camOn: true, micOn: micEnabled, isScreen: true, isLocal: true, stream: new MediaStream([screenVideoTrack]), statusTag: 'Canlı', routeType: '' });
     Object.values(peers).forEach(p => {
-      items.push({ key: p.id + '_cam', name: p.name, camOn: p.camOn, micOn: p.micOn, isScreen: false, isLocal: false, stream: p.camStream, statusTag: (p.iceState === 'checking' || p.iceState === 'new') ? 'Bağlanıyor...' : '' });
-      if (p.sharing) items.push({ key: p.id + '_screen', name: `${p.name} • ${p.shareLabel || 'Ekran'}`, camOn: true, micOn: p.micOn, isScreen: true, isLocal: false, stream: p.screenStream, statusTag: 'Canlı' });
+      let st = '';
+      if (p.iceState === 'checking' || p.iceState === 'new') st = 'Bağlanıyor...';
+      else if (p.iceState === 'disconnected' || p.iceState === 'failed') st = 'Yeniden Bağlanıyor...';
+      else if (p.routeType === 'relay') st = 'TURN Aktarım';
+      else if (p.routeType === 'direct') st = 'Doğrudan HD';
+      items.push({ key: p.id + '_cam', name: p.name, camOn: p.camOn, micOn: p.micOn, isScreen: false, isLocal: false, stream: p.camStream, statusTag: st, routeType: p.routeType });
+      if (p.sharing) items.push({ key: p.id + '_screen', name: `${p.name} • ${p.shareLabel || 'Ekran'}`, camOn: true, micOn: p.micOn, isScreen: true, isLocal: false, stream: p.screenStream, statusTag: 'Canlı', routeType: '' });
     });
 
     if (viewerActive) {
@@ -2209,7 +2067,12 @@
     const badge = document.createElement('div'); badge.className = 'tile-badge';
     badge.innerHTML = `${item.isScreen ? ICONS.screenSm : (item.micOn ? ICONS.micSm : ICONS.micOffSm)}<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.name)}</span>`;
     tile.appendChild(badge);
-    if (item.statusTag || pinnedTileKey === item.key) { const h = document.createElement('div'); h.className = 'tile-pin-hint'; h.textContent = item.statusTag || 'Sabitlendi'; tile.appendChild(h); }
+    if (item.statusTag || pinnedTileKey === item.key) {
+      const h = document.createElement('div');
+      h.className = 'tile-pin-hint' + (item.routeType === 'relay' ? ' relay' : (item.routeType === 'direct' ? ' direct' : ''));
+      h.textContent = item.statusTag || 'Sabitlendi';
+      tile.appendChild(h);
+    }
     return tile;
   }
 
@@ -2254,7 +2117,7 @@
     clearInterval(timerInterval); stopAllSharing(); cleanupCameraResources(); cleanupMicResources();
     if (currentRoom) { db.ref(`rooms/${currentRoom}/peers/${myPeerId}`).remove(); db.ref(`rooms/${currentRoom}/signals/${myPeerId}`).remove(); }
     roomRefs.forEach(r => r.off()); roomRefs = [];
-    Object.values(peers).forEach(p => { p.pc.close(); p.audioEl?.remove(); }); for (const k in peers) delete peers[k];
+    Object.values(peers).forEach(p => { clearTimeout(p.disconnectTimer); p.pc.close(); p.audioEl?.remove(); }); for (const k in peers) delete peers[k];
     currentRoom = null; pinnedTileKey = null; closePanel();
     document.getElementById('roomView').style.display = 'none'; document.getElementById('dashboardView').style.display = 'flex';
     renderReport();
@@ -2368,8 +2231,8 @@
     const sel = document.getElementById('spPlaylistSelect');
     const saved = (() => { try { return JSON.parse(localStorage.getItem('ms_saved_embeds') || '[]'); } catch (_) { return []; } })();
     let html = '';
-    if (userPlaylists.length) { html += '<optgroup label="Spotify Çalma Listelerim">' + userPlaylists.map(p => `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('') + '</optgroup>'; }
-    if (saved.length) { html += '<optgroup label="Eklenen Bağlantılar">' + saved.map(p => `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('') + '</optgroup>'; }
+    if (userPlaylists.length) html += '<optgroup label="Spotify Çalma Listelerim">' + userPlaylists.map(p => `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('') + '</optgroup>';
+    if (saved.length) html += '<optgroup label="Eklenen Bağlantılar">' + saved.map(p => `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('') + '</optgroup>';
     html += '<optgroup label="Odak & Çalışma Listeleri">' + DEFAULT_PLAYLISTS.map(p => `<option value="${p.type}:${p.id}" ${currentEmbed.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('') + '</optgroup>';
     sel.innerHTML = html;
     const btn = document.getElementById('spConnectBtn'), conn = !!(spotifyToken || spotifyRefresh);
@@ -2449,7 +2312,6 @@
     return false;
   }
 
-  // --- BAŞLANGIÇ ---
   (async function bootstrapApp() {
     const invitedRoom = extractRoomCode(new URLSearchParams(window.location.search).get('room'));
     if (invitedRoom) {
