@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta id="metaThemeColor" name="theme-color" content="#111318" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>MuzikSohbet Study</title>
+  <title>Ersa Teams</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -727,7 +727,7 @@
     <div class="brand">
       <img src="icon.svg" alt="Logo" />
       <div>
-        <h1>MuzikSohbet Study</h1>
+        <h1>Ersa Teams</h1>
         <p>Çalışma Odaları • Sohbet • HD Sunum • Spotify</p>
       </div>
     </div>
@@ -770,7 +770,7 @@
     <div class="rail-brand">
       <img src="icon.svg" alt="" />
       <div>
-        <strong>MuzikSohbet</strong>
+        <strong>Ersa Teams</strong>
         <small>Study Workspace</small>
       </div>
     </div>
@@ -818,7 +818,7 @@
       <!-- BÖLÜM 1: TOPLANTILAR -->
       <div id="dashMeet" class="dash-section active">
         <div id="installBanner" class="install-banner">
-          <span>MuzikSohbet'i cihazına uygulama gibi kur (tam ekran)</span>
+          <span>Ersa Teams'i cihazına uygulama gibi kur (tam ekran)</span>
           <button id="installBtn" class="btn-primary btn-green" style="padding:7px 13px;font-size:12px;" type="button">Uygulamayı Yükle</button>
         </div>
 
@@ -1000,7 +1000,7 @@
     <div class="top-left">
       <div class="app-chip">
         <img src="icon.svg" alt="" />
-        <span>MuzikSohbet</span>
+        <span>Ersa Teams</span>
       </div>
       <button id="copyRoomBtn" class="pill clickable" type="button" title="6 Haneli Kodu Kopyala">
         <span id="roomCodeText">------</span>
@@ -2516,7 +2516,7 @@
     if (!currentRoom) return;
     const url = getInviteUrl(currentRoom);
     if (navigator.share) {
-      navigator.share({ title: 'MuzikSohbet Çalışma Toplantısı', text: `Oda ${currentRoom} toplantısına katıl:`, url }).catch(() => copyText(url, 'Davet bağlantısı kopyalandı'));
+      navigator.share({ title: 'Ersa Teams Çalışma Toplantısı', text: `Oda ${currentRoom} toplantısına katıl:`, url }).catch(() => copyText(url, 'Davet bağlantısı kopyalandı'));
     } else {
       copyText(url, 'Davet bağlantısı kopyalandı');
     }
