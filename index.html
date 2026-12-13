@@ -10,6 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://sdk.scdn.co/spotify-player.js" async></script>
   <style>
     :root {
@@ -77,38 +78,38 @@
     /* ODA EKRANI */
     #roomView { display: none; height: 100%; width: 100%; flex-direction: column; position: relative; }
     .top-bar {
-      height: 58px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(11,15,23,0.92); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 20;
+      height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(11,15,23,0.94); border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 20;
     }
     .top-left, .top-right { display: flex; align-items: center; gap: 8px; }
     .pill {
       background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 6px 11px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--text);
+      padding: 6px 10px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--text);
     }
     .pill.clickable:hover { border-color: var(--blue); }
     .mini-timer {
       background: rgba(29,185,84,0.15); border: 1px solid rgba(29,185,84,0.4); color: #bbf7d0;
-      border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; cursor: pointer;
+      border-radius: 12px; padding: 6px 11px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; cursor: pointer;
     }
     .mini-timer.break-mode { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fde68a; }
     .mini-timer .mode-tag { font-size: 11px; font-weight: 700; opacity: 0.85; background: rgba(0,0,0,0.25); padding: 2px 6px; border-radius: 6px; }
 
     /* ANA ALAN */
     .main-workspace { flex: 1; display: flex; min-height: 0; position: relative; overflow: hidden; }
-    .stage-area { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+    .stage-area { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; position: relative; }
     #videoGrid {
       flex: 1; display: grid; gap: 10px; min-height: 0;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       align-content: center;
     }
     #videoGrid.has-spotlight { display: flex; flex-direction: column; }
     .spotlight-slot { flex: 1; min-height: 0; display: flex; }
-    .strip-slot { height: 125px; display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; }
-    .strip-slot .video-tile { width: 175px; flex-shrink: 0; height: 100%; }
+    .strip-slot { height: 122px; display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; }
+    .strip-slot .video-tile { width: 170px; flex-shrink: 0; height: 100%; min-height: 0; }
 
     .video-tile {
-      position: relative; background: #0f141e; border: 1.5px solid var(--border); border-radius: 18px;
-      overflow: hidden; width: 100%; height: 100%; min-height: 170px; cursor: pointer;
+      position: relative; background: #0f141e; border: 1.5px solid var(--border); border-radius: 16px;
+      overflow: hidden; width: 100%; height: 100%; min-height: 155px; cursor: pointer;
     }
     .video-tile.pinned { border-color: var(--blue); }
     .video-tile video { width: 100%; height: 100%; object-fit: cover; display: block; background: #070a0f; }
@@ -120,17 +121,76 @@
     }
     .video-tile.cam-off .tile-avatar { display: flex; }
     .avatar-circle {
-      width: 68px; height: 68px; border-radius: 50%; background: var(--blue); display: flex;
-      align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 8px;
+      width: 62px; height: 62px; border-radius: 50%; background: var(--blue); display: flex;
+      align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 8px;
     }
     .tile-badge {
-      position: absolute; left: 10px; bottom: 10px; background: rgba(11,15,23,0.78); backdrop-filter: blur(6px);
-      padding: 5px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+      position: absolute; left: 8px; bottom: 8px; background: rgba(11,15,23,0.8); backdrop-filter: blur(6px);
+      padding: 4px 9px; border-radius: 9px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; max-width: calc(100% - 16px);
     }
     .tile-pin-hint {
-      position: absolute; top: 10px; right: 10px; background: rgba(11,15,23,0.68);
-      padding: 4px 8px; border-radius: 8px; font-size: 11px; color: var(--muted);
+      position: absolute; top: 8px; right: 8px; background: rgba(11,15,23,0.72);
+      padding: 3px 8px; border-radius: 8px; font-size: 11px; color: var(--muted);
     }
+
+    /* CANLI PDF & SORU TAHTASI (TABLET & WEB PAYLAŞIM STÜDYOSU) */
+    #boardWorkspace {
+      display: none; flex-direction: column; flex: 1; min-height: 0;
+      background: #111622; border: 1.5px solid var(--blue); border-radius: 16px; overflow: hidden;
+    }
+    #boardWorkspace.active { display: flex; }
+    .board-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px;
+      background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .tb-btn {
+      padding: 6px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tb-btn.active { background: rgba(59,130,246,0.22); border-color: var(--blue); color: #93c5fd; }
+    .tb-btn.green { background: var(--green); color: #052e16; border-color: var(--green); }
+    .tb-btn.red { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    .color-dot {
+      width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); padding: 0;
+    }
+    .color-dot.active { border-color: #fff; transform: scale(1.15); }
+    .board-canvas-wrap {
+      flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+      background: #070a10; padding: 6px; position: relative; overflow: hidden;
+    }
+    #boardCanvas {
+      max-width: 100%; max-height: 100%; width: auto; height: auto; aspect-ratio: 16 / 9;
+      background: #ffffff; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      touch-action: none; cursor: crosshair;
+    }
+    .pdf-nav {
+      display: none; align-items: center; gap: 6px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 9px; padding: 3px 6px; font-size: 12px; font-weight: 700;
+    }
+    .pdf-nav.active { display: inline-flex; }
+
+    /* PAYLAŞIM SEÇİM PENCERESİ */
+    #shareModal {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.72); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 18px;
+    }
+    #shareModal.active { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .modal-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .modal-card p { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+    .share-opt-btn {
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 14px;
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
+    }
+    .share-opt-btn:hover { border-color: var(--blue); background: #202a3d; }
+    .share-opt-icon { font-size: 24px; flex-shrink: 0; }
+    .share-opt-btn strong { display: block; font-size: 14px; }
+    .share-opt-btn small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     /* GİZLENEBİLİR YAN PANEL */
     #sidePanel {
@@ -197,7 +257,7 @@
     }
 
     /* SOHBET */
-    .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 210px); min-height: 300px; }
+    .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 210px); min-height: 280px; }
     .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; }
     .chat-msg { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; max-width: 92%; align-self: flex-start; }
     .chat-msg.mine { background: rgba(59,130,246,0.2); border-color: rgba(59,130,246,0.4); align-self: flex-end; }
@@ -210,7 +270,7 @@
 
     /* MİNİ SPOTIFY & SES */
     .track-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .track-art { width: 48px; height: 48px; border-radius: 10px; background: var(--bg); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .track-art { width: 46px; height: 46px; border-radius: 10px; background: var(--bg); object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
     .track-info { flex: 1; min-width: 0; }
     .track-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -219,6 +279,10 @@
     .music-controls { display: flex; justify-content: center; gap: 12px; margin-bottom: 4px; }
     .music-controls button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg); color: var(--text); font-size: 15px; border: 1px solid var(--border); }
     .music-controls button.play-btn { background: var(--green); color: #052e16; border: none; font-weight: 800; }
+
+    #spEmbedBox { display: none; margin-bottom: 12px; background: var(--bg); border: 1px solid var(--green); border-radius: 14px; padding: 8px; }
+    #spEmbedBox.active { display: block; }
+    #spEmbedBox iframe { width: 100%; border: none; border-radius: 10px; display: block; }
 
     .music-subtabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--bg);
@@ -241,19 +305,25 @@
 
     .sp-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
     .sp-item {
-      display: flex; align-items: center; gap: 10px; padding: 8px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 12px; cursor: pointer; text-align: left; width: 100%; color: var(--text);
+      display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px; width: 100%; color: var(--text);
     }
-    .sp-item:hover { border-color: var(--green); background: #101723; }
     .sp-item.playing { border-color: var(--green); background: rgba(29,185,84,0.12); }
+    .sp-item-main {
+      display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; background: transparent; color: inherit; text-align: left;
+    }
     .sp-thumb {
-      width: 42px; height: 42px; border-radius: 8px; background: var(--surface2);
+      width: 40px; height: 40px; border-radius: 8px; background: var(--surface2);
       object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
     .sp-meta { flex: 1; min-width: 0; }
     .sp-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sp-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .sp-right { font-size: 11px; color: var(--green); font-weight: 700; flex-shrink: 0; padding-left: 4px; }
+    .sp-mini-btn {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); font-size: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .sp-mini-btn.green { background: rgba(29,185,84,0.18); border-color: rgba(29,185,84,0.45); color: #86efac; }
     .sp-header-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .sp-back-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; }
     .sp-warn-box {
@@ -275,16 +345,17 @@
 
     /* ALT KONTROL ÇUBUĞU */
     .bottom-bar {
-      height: 70px; padding: 0 14px; background: rgba(11,15,23,0.96); border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0; z-index: 20;
+      height: 68px; padding: 0 12px; background: rgba(11,15,23,0.96); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; z-index: 20;
     }
     .ctrl-btn {
-      height: 46px; min-width: 46px; padding: 0 14px; border-radius: 14px; background: var(--surface2);
+      height: 44px; min-width: 44px; padding: 0 13px; border-radius: 13px; background: var(--surface2);
       border: 1px solid var(--border); color: var(--text); font-size: 14px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; gap: 6px; position: relative;
     }
     .ctrl-btn.off { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
     .ctrl-btn.active { background: rgba(59,130,246,0.22); border-color: var(--blue); color: #93c5fd; }
+    .ctrl-btn.green-on { background: rgba(29,185,84,0.22); border-color: var(--green); color: #86efac; }
     .ctrl-btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
     .badge-dot {
       position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px;
@@ -292,20 +363,47 @@
       display: none; align-items: center; justify-content: center;
     }
     .ctrl-lbl { font-size: 12px; }
-    @media (max-width: 640px) { .ctrl-lbl { display: none; } .ctrl-btn { padding: 0 12px; } }
+    @media (max-width: 680px) { .ctrl-lbl { display: none; } .ctrl-btn { padding: 0 11px; } }
 
     /* BİLDİRİM TOAST */
     #toastBox {
-      position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 999;
-      background: #111827; border: 1px solid var(--green); color: #fff; padding: 11px 18px;
+      position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 999;
+      background: #111827; border: 1px solid var(--green); color: #fff; padding: 10px 16px;
       border-radius: 14px; font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-      display: none; text-align: center; max-width: 90vw;
+      display: none; text-align: center; max-width: 92vw;
     }
   </style>
 </head>
 <body>
 
 <div id="toastBox"></div>
+<div id="remoteAudios" style="display:none;"></div>
+
+<!-- PAYLAŞIM MODU SEÇİCİ -->
+<div id="shareModal">
+  <div class="modal-card">
+    <h3>Ne Paylaşmak İstiyorsun?</h3>
+    <p>Paylaşım yaparken kameran kapanmaz; odadakiler hem kameranı hem paylaşımını aynı anda görür.</p>
+
+    <button id="optNativeScreenBtn" class="share-opt-btn" type="button">
+      <span class="share-opt-icon">🖥️</span>
+      <div>
+        <strong>Bilgisayar / Tarayıcı Ekranı (Sesli)</strong>
+        <small>Chrome sekmesi veya tüm ekranı sesle birlikte paylaş (PC için en iyisi)</small>
+      </div>
+    </button>
+
+    <button id="optBoardShareBtn" class="share-opt-btn" type="button">
+      <span class="share-opt-icon">📝</span>
+      <div>
+        <strong>Canlı PDF & Soru Tahtası Paylaş</strong>
+        <small>Tablet ve PC uyumlu • PDF/fotoğraf aç, üzerine çiz, odadakiler canlı izlesin</small>
+      </div>
+    </button>
+
+    <button id="closeShareModalBtn" class="btn-outline" type="button">Vazgeç</button>
+  </div>
+</div>
 
 <!-- GİRİŞ EKRANI -->
 <div id="lobbyView">
@@ -314,12 +412,12 @@
       <img src="icon.svg" alt="Logo" />
       <div>
         <h1>MuzikSohbet Study</h1>
-        <p>Çoklu Çalışma Odası • Sayaç • Rapor • Mini Spotify</p>
+        <p>Çoklu Oda • Çift Ekran • Canlı PDF Tahtası • Mini Spotify</p>
       </div>
     </div>
 
     <div id="installBanner" class="install-banner">
-      <span>Tabletine/telefonuna uygulama gibi kur</span>
+      <span>Cihazına uygulama gibi kur (tam ekran)</span>
       <button id="installBtn">Uygulamayı Yükle</button>
     </div>
 
@@ -367,8 +465,51 @@
   </div>
 
   <div class="main-workspace">
-    <!-- BÜYÜK KAMERA VE EKRAN PAYLAŞIMI ALANI -->
+    <!-- ANA SAHNE: KAMERALAR + CANLI PDF/SORU TAHTASI -->
     <div class="stage-area">
+      <!-- CANLI PDF & SORU TAHTASI (AKTİF OLDUĞUNDA AÇILIR) -->
+      <div id="boardWorkspace">
+        <div class="board-toolbar">
+          <button id="toolPenBtn" class="tb-btn active" type="button">✏️ Kalem</button>
+          <button id="toolHiliteBtn" class="tb-btn" type="button">🖍️ Fosforlu</button>
+          <button id="toolEraserBtn" class="tb-btn" type="button">🧽 Silgi</button>
+
+          <button class="color-dot active" data-color="#111827" style="background:#111827;"></button>
+          <button class="color-dot" data-color="#ef4444" style="background:#ef4444;"></button>
+          <button class="color-dot" data-color="#2563eb" style="background:#2563eb;"></button>
+          <button class="color-dot" data-color="#16a34a" style="background:#16a34a;"></button>
+          <button class="color-dot" data-color="#f59e0b" style="background:#f59e0b;"></button>
+
+          <select id="brushSizeSel" class="tb-btn" style="padding:5px 6px;">
+            <option value="3">İnce</option>
+            <option value="5" selected>Orta</option>
+            <option value="10">Kalın</option>
+          </select>
+
+          <button id="boardUndoBtn" class="tb-btn" type="button" title="Geri Al">↩️</button>
+          <button id="boardClearInkBtn" class="tb-btn" type="button" title="Çizimleri Temizle">🧹</button>
+          <button id="boardBgCycleBtn" class="tb-btn" type="button" title="Kağıt Tipi">📄 Kağıt</button>
+
+          <button id="boardLoadPdfBtn" class="tb-btn green" type="button">📑 PDF Aç</button>
+          <button id="boardLoadImgBtn" class="tb-btn" type="button">🖼️ Soru/Foto</button>
+
+          <div id="pdfNavBox" class="pdf-nav">
+            <button id="pdfPrevBtn" class="tb-btn" style="padding:3px 7px;" type="button">‹</button>
+            <span id="pdfPageInfo">1/1</span>
+            <button id="pdfNextBtn" class="tb-btn" style="padding:3px 7px;" type="button">›</button>
+          </div>
+
+          <button id="boardStopBtn" class="tb-btn red" style="margin-left:auto;" type="button">⏹ Yayını Bitir</button>
+
+          <input id="pdfFileInput" type="file" accept="application/pdf" style="display:none;" />
+          <input id="imgFileInput" type="file" accept="image/*" style="display:none;" />
+        </div>
+        <div class="board-canvas-wrap">
+          <canvas id="boardCanvas" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <!-- KAMERA & EKRAN IZGARASI -->
       <div id="videoGrid"></div>
     </div>
 
@@ -466,7 +607,7 @@
 
         <!-- 4. MİNİ SPOTIFY & SES SEKMESİ -->
         <div id="musicTab" class="tab-pane">
-          <!-- Üst Sabit Çalan Şarkı Çubuğu -->
+          <!-- Sabit Çalan Şarkı Çubuğu -->
           <div class="box" style="padding:12px;">
             <div class="box-title" style="margin-bottom:8px;">
               <span id="spotifyStatusBadge" class="spotify-status-pill">Bağlı Değil</span>
@@ -489,20 +630,29 @@
             </div>
           </div>
 
-          <!-- Yeni İzin Uyarısı (Eski bağlantıyı güncellemek için) -->
+          <!-- Gömülü Spotify Oynatıcı (Her Cihazda Çalışan Yedek) -->
+          <div id="spEmbedBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;color:#86efac;font-weight:700;">
+              <span>🎧 Gömülü Oynatıcı</span>
+              <button id="closeEmbedBtn" style="background:transparent;color:var(--muted);font-size:12px;font-weight:700;" type="button">Kapat ✕</button>
+            </div>
+            <div id="spEmbedFrameWrap"></div>
+          </div>
+
+          <!-- Yeni İzin Uyarısı -->
           <div id="scopeUpgradeBanner" class="sp-warn-box" style="display:none;">
             Listelerini ve arama özelliğini açabilmek için Spotify hesabına bir kez yeni izinlerle yeniden giriş yapmalısın (görüşmeden atmaz).
             <button id="scopeUpgradeBtn" type="button">Spotify'ı Yeni İzinlerle Bağla</button>
           </div>
 
-          <!-- Mini Spotify İç Sekmeleri -->
+          <!-- Mini Spotify Alt Sekmeleri -->
           <div class="music-subtabs">
             <button class="active" data-msub="spPlaylistsPane" type="button">📂 Listelerim</button>
             <button data-msub="spSearchPane" type="button">🔍 Şarkı Ara</button>
             <button data-msub="spSettingsPane" type="button">🎛️ Ses & Cihaz</button>
           </div>
 
-          <!-- ALT SEKME 1: ÇALMA LİSTELERİM -->
+          <!-- ALT SEKME 1: LİSTELERİM -->
           <div id="spPlaylistsPane" class="music-subpane active">
             <div id="playlistViewHeader" class="sp-header-bar" style="display:none;">
               <button id="spBackToListsBtn" class="sp-back-btn" type="button">← Listeler</button>
@@ -511,14 +661,14 @@
             <div id="spPlaylistsContainer" class="sp-list"></div>
           </div>
 
-          <!-- ALT SEKME 2: ŞARKI ARAMA -->
+          <!-- ALT SEKME 2: ŞARKI ARA -->
           <div id="spSearchPane" class="music-subpane">
             <form id="spSearchForm" class="sp-search-row">
               <input id="spSearchInput" type="text" placeholder="Şarkı, sanatçı veya albüm ara..." autocomplete="off" />
               <button type="submit">Ara</button>
             </form>
             <div id="spSearchResults" class="sp-list">
-              <div style="font-size:12px;color:var(--muted);padding:8px;">Aramak istediğin şarkı veya sanatçıyı yukarıya yaz.</div>
+              <div style="font-size:12px;color:var(--muted);padding:8px;">Aramak istediğin şarkıyı yukarıya yaz. ▶ ile Spotify'da çal, 🎧 ile doğrudan burada aç.</div>
             </div>
           </div>
 
@@ -566,7 +716,7 @@
     <button id="micBtn" class="ctrl-btn off" type="button"><span>🔇</span><span class="ctrl-lbl">Mikrofon</span></button>
     <button id="camBtn" class="ctrl-btn active" type="button"><span>📷</span><span class="ctrl-lbl">Kamera</span></button>
     <button id="flipCamBtn" class="ctrl-btn" type="button" title="Ön / Arka Kamera"><span>🔄</span></button>
-    <button id="screenBtn" class="ctrl-btn" type="button"><span>🖥️</span><span class="ctrl-lbl">Ekran Paylaş</span></button>
+    <button id="screenBtn" class="ctrl-btn" type="button"><span>🖥️</span><span class="ctrl-lbl">Ekran / Tahta</span></button>
     <button id="panelToggleBtn" class="ctrl-btn" type="button">
       <span>⏱</span><span class="ctrl-lbl">Çalışma Paneli</span>
       <span id="chatBadge" class="badge-dot">0</span>
@@ -591,13 +741,33 @@
     'playlist-read-collaborative',
     'user-library-read'
   ].join(' ');
-  const SPOTIFY_SCOPE_VER = 'v2_mini_spotify';
+  const SPOTIFY_SCOPE_VER = 'v3_pro_spotify';
 
+  // Çoklu STUN + Ücretsiz TURN Aktarım Sunucuları (Farklı ağlarda siyah ekranı önler)
   const ICE_SERVERS = [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun2.l.google.com:19302" }
+    { urls: "stun:stun.relay.metered.ca:80" },
+    {
+      urls: "turn:openrelay.metered.ca:80",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    {
+      urls: "turn:openrelay.metered.ca:443?transport=tcp",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    }
   ];
+
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
 
   firebase.initializeApp({ databaseURL: FIREBASE_DB_URL, projectId: "muziksohbet" });
   const db = firebase.database();
@@ -630,28 +800,32 @@
   let camEnabled = true;
   let facingMode = 'user';
   let btSafeMode = true;
-  let isScreenSharing = false;
 
+  // Paylaşım modu: 'none' | 'screen' | 'board'
+  let shareMode = 'none';
   let localAudioTrack = null;
   let localCamTrack = null;
   let screenVideoTrack = null;
   let screenAudioTrack = null;
+  let boardStreamTrack = null;
+  let boardKeepAliveTimer = null;
   let mixAudioCtx = null;
 
+  // peers[pid] = { id, pc, isOfferer, audioSender, camSender, screenSender, audioStream, camStream, screenStream, audioEl, pendingCandidates, name, camOn, micOn, sharing, shareLabel, volume, iceState }
   const peers = {};
-  let pinnedPeerId = null;
+  let pinnedTileKey = null; // Örn: 'local_screen', 'p_xxx_screen', 'p_xxx_cam'
   let panelOpen = false;
   let activeTab = 'timerTab';
   let unreadChats = 0;
 
-  // --- SAYAÇ DURUMU ---
+  // --- SAYAÇ ---
   let timerMode = 'shared';
   let sharedTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let soloTimer = { status: 'idle', phase: 'study', studyMin: 50, breakMin: 10, remainingSec: 3000, endTime: 0, round: 1 };
   let lastLoggedKey = '';
   let timerInterval = null;
 
-  // --- SPOTIFY DURUMU ---
+  // --- SPOTIFY ---
   let spotifyToken = localStorage.getItem('ms_sp_token') || null;
   let spotifyRefresh = localStorage.getItem('ms_sp_refresh') || null;
   let spotifyExpiry = Number(localStorage.getItem('ms_sp_exp') || 0);
@@ -679,49 +853,36 @@
     clearTimeout(box._t);
     box._t = setTimeout(() => { box.style.display = 'none'; }, ms);
   }
-
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
-
   function linkify(text) {
     return escapeHtml(text).replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   }
-
   function formatMMSS(sec) {
     const s = Math.max(0, Math.floor(sec));
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   }
-
-  function formatMs(ms) {
-    return formatMMSS(Math.floor((ms || 0) / 1000));
-  }
-
+  function formatMs(ms) { return formatMMSS(Math.floor((ms || 0) / 1000)); }
   function formatDurationTr(totalMin) {
     if (totalMin < 60) return totalMin + ' dk';
-    const h = Math.floor(totalMin / 60);
-    const m = totalMin % 60;
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
     return m === 0 ? `${h} sa` : `${h} sa ${m} dk`;
   }
-
   function playGentleChime() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       [523.25, 659.25, 783.99].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
         gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.16 + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.55);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.16);
-        osc.stop(ctx.currentTime + i * 0.16 + 0.6);
+        osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.6);
       });
     } catch (_) {}
   }
-
   function sendNotification(title, body) {
     if ('Notification' in window && Notification.permission === 'granted') {
       try { new Notification(title, { body, icon: 'icon.svg' }); } catch (_) {}
@@ -742,7 +903,6 @@
     btn.classList.toggle('active', preCamOn);
     btn.textContent = preCamOn ? '📷 Kamera Açık Gir' : '🚫 Kamera Kapalı Gir';
   });
-
   document.getElementById('createRoomBtn').addEventListener('click', () => {
     enterRoom(String(Math.floor(100000 + Math.random() * 900000)));
   });
@@ -785,6 +945,7 @@
     }
   }
 
+  // --- KAMERA & MİKROFON ---
   async function startCamera() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -793,8 +954,8 @@
       if (localCamTrack) localCamTrack.stop();
       localCamTrack = stream.getVideoTracks()[0];
       camEnabled = true;
-      if (!isScreenSharing) replaceVideoTrackForAll(localCamTrack);
-    } catch (e) {
+      replaceCamTrackForAll(localCamTrack);
+    } catch (_) {
       camEnabled = false;
       showToast('Kameraya erişilemedi; izinleri kontrol et');
     }
@@ -803,7 +964,7 @@
   function stopCamera() {
     if (localCamTrack) { localCamTrack.stop(); localCamTrack = null; }
     camEnabled = false;
-    if (!isScreenSharing) replaceVideoTrackForAll(null);
+    replaceCamTrackForAll(null);
   }
 
   async function startMic() {
@@ -815,7 +976,7 @@
       localAudioTrack = stream.getAudioTracks()[0];
       micEnabled = true;
       updateOutgoingAudioForAll();
-    } catch (e) {
+    } catch (_) {
       micEnabled = false;
       showToast('Mikrofona erişilemedi; izinleri kontrol et');
     }
@@ -833,7 +994,7 @@
 
   function getActiveOutgoingAudioTrack() {
     const activeMic = (micEnabled && localAudioTrack && localAudioTrack.readyState === 'live') ? localAudioTrack : null;
-    const activeScr = (isScreenSharing && screenAudioTrack && screenAudioTrack.readyState === 'live') ? screenAudioTrack : null;
+    const activeScr = (shareMode === 'screen' && screenAudioTrack && screenAudioTrack.readyState === 'live') ? screenAudioTrack : null;
     if (activeMic && activeScr) {
       try {
         if (mixAudioCtx) mixAudioCtx.close().catch(() => {});
@@ -847,64 +1008,349 @@
     return activeScr || activeMic;
   }
 
+  function getActiveShareVideoTrack() {
+    if (shareMode === 'screen' && screenVideoTrack && screenVideoTrack.readyState === 'live') return screenVideoTrack;
+    if (shareMode === 'board' && boardStreamTrack && boardStreamTrack.readyState === 'live') return boardStreamTrack;
+    return null;
+  }
+
   function updateOutgoingAudioForAll() {
     const track = getActiveOutgoingAudioTrack();
-    Object.values(peers).forEach(p => {
-      if (p.audioSender) p.audioSender.replaceTrack(track).catch(() => {});
-    });
+    Object.values(peers).forEach(p => { if (p.audioSender) p.audioSender.replaceTrack(track).catch(() => {}); });
     updateMyPresence();
   }
 
-  function replaceVideoTrackForAll(track) {
-    Object.values(peers).forEach(p => {
-      if (p.videoSender) p.videoSender.replaceTrack(track).catch(() => {});
-    });
+  function replaceCamTrackForAll(track) {
+    Object.values(peers).forEach(p => { if (p.camSender) p.camSender.replaceTrack(track).catch(() => {}); });
     renderVideoGrid();
     updateMyPresence();
   }
 
-  // --- EKRAN PAYLAŞIMI ---
-  async function toggleScreenShare() {
-    if (isScreenSharing) { stopScreenShare(); return; }
+  function replaceScreenTrackForAll(track) {
+    Object.values(peers).forEach(p => { if (p.screenSender) p.screenSender.replaceTrack(track).catch(() => {}); });
+    renderVideoGrid();
+    updateMyPresence();
+  }
+
+  // --- EKRAN & CANLI TAHTA PAYLAŞIMI (ÇİFT KANAL - KAMERA KAPANMAZ) ---
+  function openSharePicker() {
+    if (shareMode !== 'none') {
+      stopAllSharing();
+      return;
+    }
+    const nativeBtn = document.getElementById('optNativeScreenBtn');
+    const hasNative = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    nativeBtn.style.opacity = hasNative ? '1' : '0.55';
+    document.getElementById('shareModal').classList.add('active');
+  }
+
+  async function startNativeScreenShare() {
+    document.getElementById('shareModal').classList.remove('active');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      showToast('Bu cihazın tarayıcısı ekran paylaşımını desteklemiyor (PC Chrome önerilir)');
+      showToast('Bu tarayıcı işletim sistemi ekran paylaşımını kısıtlıyor; Canlı PDF & Soru Tahtası açılıyor!');
+      startBoardShare();
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      const stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 30 } },
+        audio: true
+      });
       screenVideoTrack = stream.getVideoTracks()[0];
       screenAudioTrack = stream.getAudioTracks()[0] || null;
-      isScreenSharing = true;
-      pinnedPeerId = 'local';
-      screenVideoTrack.onended = () => stopScreenShare();
-      replaceVideoTrackForAll(screenVideoTrack);
+      shareMode = 'screen';
+      pinnedTileKey = 'local_screen';
+      screenVideoTrack.onended = () => stopAllSharing();
+
+      replaceScreenTrackForAll(screenVideoTrack);
       updateOutgoingAudioForAll();
       updateControlButtons();
-      showToast(screenAudioTrack ? 'Sesli ekran paylaşımı başladı!' : 'Ekran paylaşımı başladı');
+      showToast(screenAudioTrack ? 'Sesli ekran paylaşımı başladı (kameran açık!)' : 'Ekran paylaşımı başladı (kameran açık!)');
     } catch (_) {
       showToast('Ekran paylaşımı iptal edildi');
     }
   }
 
-  function stopScreenShare() {
-    isScreenSharing = false;
+  function stopAllSharing() {
+    const prev = shareMode;
+    shareMode = 'none';
     if (screenVideoTrack) { screenVideoTrack.stop(); screenVideoTrack = null; }
     if (screenAudioTrack) { screenAudioTrack.stop(); screenAudioTrack = null; }
-    if (pinnedPeerId === 'local') pinnedPeerId = null;
-    replaceVideoTrackForAll(camEnabled ? localCamTrack : null);
+    if (boardStreamTrack) { boardStreamTrack.stop(); boardStreamTrack = null; }
+    clearInterval(boardKeepAliveTimer);
+    document.getElementById('boardWorkspace').classList.remove('active');
+    if (pinnedTileKey === 'local_screen') pinnedTileKey = null;
+
+    replaceScreenTrackForAll(null);
     updateOutgoingAudioForAll();
     updateControlButtons();
+    if (prev !== 'none') showToast('Paylaşım sonlandırıldı');
   }
 
-  // --- FIREBASE ÇOKLU ODA ---
+  document.getElementById('optNativeScreenBtn').addEventListener('click', startNativeScreenShare);
+  document.getElementById('optBoardShareBtn').addEventListener('click', () => {
+    document.getElementById('shareModal').classList.remove('active');
+    startBoardShare();
+  });
+  document.getElementById('closeShareModalBtn').addEventListener('click', () => {
+    document.getElementById('shareModal').classList.remove('active');
+  });
+
+  // --- CANLI PDF, FOTOĞRAF & ÇİZİM TAHTASI MOTORU ---
+  const boardCanvas = document.getElementById('boardCanvas');
+  const boardCtx = boardCanvas.getContext('2d');
+  const bgCanvas = document.createElement('canvas'); bgCanvas.width = 1280; bgCanvas.height = 720;
+  const bgCtx = bgCanvas.getContext('2d');
+  const inkCanvas = document.createElement('canvas'); inkCanvas.width = 1280; inkCanvas.height = 720;
+  const inkCtx = inkCanvas.getContext('2d');
+
+  let boardTool = 'pen'; // 'pen' | 'hilite' | 'eraser'
+  let boardColor = '#111827';
+  let boardSize = 5;
+  let boardBgType = 0; // 0: beyaz, 1: kareli, 2: koyu
+  let isDrawing = false;
+  let lastPt = null;
+  let inkHistory = [];
+  let loadedPdfDoc = null;
+  let currentPdfPage = 1;
+
+  function drawPaperBackground() {
+    bgCtx.save();
+    if (boardBgType === 2) {
+      bgCtx.fillStyle = '#0f172a';
+      bgCtx.fillRect(0, 0, 1280, 720);
+    } else {
+      bgCtx.fillStyle = '#ffffff';
+      bgCtx.fillRect(0, 0, 1280, 720);
+    }
+    if (boardBgType === 1) {
+      bgCtx.strokeStyle = 'rgba(148,163,184,0.32)';
+      bgCtx.lineWidth = 1;
+      for (let x = 0; x <= 1280; x += 32) {
+        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, 720); bgCtx.stroke();
+      }
+      for (let y = 0; y <= 720; y += 32) {
+        bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(1280, y); bgCtx.stroke();
+      }
+    }
+    bgCtx.restore();
+    compositeBoard();
+  }
+
+  function compositeBoard() {
+    boardCtx.clearRect(0, 0, 1280, 720);
+    boardCtx.drawImage(bgCanvas, 0, 0);
+    boardCtx.drawImage(inkCanvas, 0, 0);
+  }
+
+  function saveInkSnapshot() {
+    try {
+      inkHistory.push(inkCtx.getImageData(0, 0, 1280, 720));
+      if (inkHistory.length > 20) inkHistory.shift();
+    } catch (_) {}
+  }
+
+  function getBoardCoords(e) {
+    const r = boardCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (boardCanvas.width / r.width),
+      y: (e.clientY - r.top) * (boardCanvas.height / r.height)
+    };
+  }
+
+  boardCanvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    boardCanvas.setPointerCapture(e.pointerId);
+    saveInkSnapshot();
+    isDrawing = true;
+    lastPt = getBoardCoords(e);
+    drawStroke(lastPt, lastPt);
+  });
+
+  boardCanvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const pt = getBoardCoords(e);
+    drawStroke(lastPt, pt);
+    lastPt = pt;
+  });
+
+  function endBoardStroke() { isDrawing = false; lastPt = null; }
+  boardCanvas.addEventListener('pointerup', endBoardStroke);
+  boardCanvas.addEventListener('pointercancel', endBoardStroke);
+
+  function drawStroke(from, to) {
+    inkCtx.save();
+    inkCtx.lineCap = 'round';
+    inkCtx.lineJoin = 'round';
+    if (boardTool === 'eraser') {
+      inkCtx.globalCompositeOperation = 'destination-out';
+      inkCtx.lineWidth = boardSize * 5;
+      inkCtx.strokeStyle = 'rgba(0,0,0,1)';
+    } else if (boardTool === 'hilite') {
+      inkCtx.globalCompositeOperation = 'source-over';
+      inkCtx.globalAlpha = 0.28;
+      inkCtx.lineWidth = boardSize * 4.5;
+      inkCtx.strokeStyle = boardColor;
+    } else {
+      inkCtx.globalCompositeOperation = 'source-over';
+      inkCtx.globalAlpha = 1;
+      inkCtx.lineWidth = boardSize;
+      inkCtx.strokeStyle = boardColor;
+    }
+    inkCtx.beginPath();
+    inkCtx.moveTo(from.x, from.y);
+    inkCtx.lineTo(to.x, to.y);
+    inkCtx.stroke();
+    inkCtx.restore();
+    compositeBoard();
+  }
+
+  function startBoardShare() {
+    if (!boardCanvas.captureStream) {
+      showToast('Tarayıcın canlı tahta akışını desteklemiyor');
+      return;
+    }
+    shareMode = 'board';
+    document.getElementById('boardWorkspace').classList.add('active');
+    if (inkHistory.length === 0 && !loadedPdfDoc) drawPaperBackground();
+    else compositeBoard();
+
+    const stream = boardCanvas.captureStream(25);
+    boardStreamTrack = stream.getVideoTracks()[0];
+
+    // Yeni katılanların hemen canlı kareyi alması için hafif yenileme
+    clearInterval(boardKeepAliveTimer);
+    boardKeepAliveTimer = setInterval(() => {
+      if (shareMode === 'board') compositeBoard();
+    }, 1000);
+
+    replaceScreenTrackForAll(boardStreamTrack);
+    updateControlButtons();
+    showToast('Canlı PDF & Soru Tahtası yayında! PDF veya fotoğraf yükleyip çizebilirsin.');
+  }
+
+  // Tahta Araç Çubuğu
+  function setBoardTool(tool) {
+    boardTool = tool;
+    document.getElementById('toolPenBtn').classList.toggle('active', tool === 'pen');
+    document.getElementById('toolHiliteBtn').classList.toggle('active', tool === 'hilite');
+    document.getElementById('toolEraserBtn').classList.toggle('active', tool === 'eraser');
+  }
+  document.getElementById('toolPenBtn').addEventListener('click', () => setBoardTool('pen'));
+  document.getElementById('toolHiliteBtn').addEventListener('click', () => setBoardTool('hilite'));
+  document.getElementById('toolEraserBtn').addEventListener('click', () => setBoardTool('eraser'));
+  document.querySelectorAll('.color-dot').forEach(btn => {
+    btn.addEventListener('click', () => {
+      boardColor = btn.dataset.color;
+      document.querySelectorAll('.color-dot').forEach(b => b.classList.toggle('active', b === btn));
+      if (boardTool === 'eraser') setBoardTool('pen');
+    });
+  });
+  document.getElementById('brushSizeSel').addEventListener('change', (e) => { boardSize = Number(e.target.value); });
+  document.getElementById('boardUndoBtn').addEventListener('click', () => {
+    if (!inkHistory.length) return;
+    inkCtx.putImageData(inkHistory.pop(), 0, 0);
+    compositeBoard();
+  });
+  document.getElementById('boardClearInkBtn').addEventListener('click', () => {
+    saveInkSnapshot();
+    inkCtx.clearRect(0, 0, 1280, 720);
+    compositeBoard();
+  });
+  document.getElementById('boardBgCycleBtn').addEventListener('click', () => {
+    loadedPdfDoc = null;
+    document.getElementById('pdfNavBox').classList.remove('active');
+    boardBgType = (boardBgType + 1) % 3;
+    drawPaperBackground();
+  });
+  document.getElementById('boardStopBtn').addEventListener('click', stopAllSharing);
+
+  // Fotoğraf / Soru Yükleme
+  document.getElementById('boardLoadImgBtn').addEventListener('click', () => document.getElementById('imgFileInput').click());
+  document.getElementById('imgFileInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        loadedPdfDoc = null;
+        document.getElementById('pdfNavBox').classList.remove('active');
+        bgCtx.fillStyle = '#0f172a';
+        bgCtx.fillRect(0, 0, 1280, 720);
+        const scale = Math.min(1260 / img.width, 700 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        bgCtx.drawImage(img, (1280 - w) / 2, (720 - h) / 2, w, h);
+        inkCtx.clearRect(0, 0, 1280, 720);
+        inkHistory = [];
+        compositeBoard();
+        showToast('Soru görseli tahtaya yüklendi');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  // PDF Yükleme & Sayfa Değiştirme
+  document.getElementById('boardLoadPdfBtn').addEventListener('click', () => document.getElementById('pdfFileInput').click());
+  document.getElementById('pdfFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!window.pdfjsLib) { showToast('PDF motoru yüklenemedi; internetini kontrol et'); return; }
+    showToast('PDF hazırlanıyor...');
+    try {
+      const buf = await file.arrayBuffer();
+      loadedPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+      currentPdfPage = 1;
+      document.getElementById('pdfNavBox').classList.add('active');
+      await renderPdfPageToBoard(currentPdfPage);
+      showToast(`PDF yüklendi (${loadedPdfDoc.numPages} sayfa)`);
+    } catch (_) {
+      showToast('PDF açılamadı; dosyanın bozuk olmadığından emin ol');
+    }
+    e.target.value = '';
+  });
+
+  async function renderPdfPageToBoard(pageNum) {
+    if (!loadedPdfDoc) return;
+    const page = await loadedPdfDoc.getPage(pageNum);
+    const baseVp = page.getViewport({ scale: 1 });
+    const scale = Math.min(1250 / baseVp.width, 700 / baseVp.height);
+    const vp = page.getViewport({ scale });
+
+    const tmp = document.createElement('canvas');
+    tmp.width = Math.floor(vp.width);
+    tmp.height = Math.floor(vp.height);
+    await page.render({ canvasContext: tmp.getContext('2d'), viewport: vp }).promise;
+
+    bgCtx.fillStyle = '#1e293b';
+    bgCtx.fillRect(0, 0, 1280, 720);
+    bgCtx.drawImage(tmp, (1280 - tmp.width) / 2, (720 - tmp.height) / 2);
+    inkCtx.clearRect(0, 0, 1280, 720);
+    inkHistory = [];
+    document.getElementById('pdfPageInfo').textContent = `${pageNum}/${loadedPdfDoc.numPages}`;
+    compositeBoard();
+  }
+
+  document.getElementById('pdfPrevBtn').addEventListener('click', () => {
+    if (loadedPdfDoc && currentPdfPage > 1) { currentPdfPage--; renderPdfPageToBoard(currentPdfPage); }
+  });
+  document.getElementById('pdfNextBtn').addEventListener('click', () => {
+    if (loadedPdfDoc && currentPdfPage < loadedPdfDoc.numPages) { currentPdfPage++; renderPdfPageToBoard(currentPdfPage); }
+  });
+
+  // --- FIREBASE ÇOKLU ODA & ÇİFT VİDEO KANALLI WEBRTC ---
   let roomRefs = [];
   function updateMyPresence() {
     if (!currentRoom) return;
     db.ref(`rooms/${currentRoom}/peers/${myPeerId}`).set({
       name: myName,
-      camOn: camEnabled || isScreenSharing,
+      camOn: camEnabled,
       micOn: micEnabled,
-      sharing: isScreenSharing,
+      sharing: shareMode !== 'none',
+      shareLabel: shareMode === 'board' ? 'Tahta / PDF' : 'Ekran',
       joinedAt: firebase.database.ServerValue.TIMESTAMP
     });
   }
@@ -921,8 +1367,9 @@
     peersRef.on('child_added', (snap) => {
       const pid = snap.key;
       if (pid === myPeerId) return;
-      ensurePeerConnection(pid, snap.val() || {});
-      if (myPeerId > pid) createAndSendOffer(pid);
+      const isOfferer = myPeerId > pid;
+      ensurePeerConnection(pid, snap.val() || {}, isOfferer);
+      if (isOfferer) createAndSendOffer(pid, false);
       updatePeerCount();
     });
 
@@ -935,8 +1382,9 @@
       peers[pid].camOn = !!data.camOn;
       peers[pid].micOn = !!data.micOn;
       peers[pid].sharing = !!data.sharing;
-      if (peers[pid].sharing && !wasSharing) pinnedPeerId = pid;
-      if (!peers[pid].sharing && pinnedPeerId === pid) pinnedPeerId = null;
+      peers[pid].shareLabel = data.shareLabel || 'Ekran';
+      if (peers[pid].sharing && !wasSharing) pinnedTileKey = pid + '_screen';
+      if (!peers[pid].sharing && pinnedTileKey === pid + '_screen') pinnedTileKey = null;
       renderVideoGrid();
       renderPeerMixer();
     });
@@ -945,8 +1393,9 @@
       const pid = snap.key;
       if (peers[pid]) {
         peers[pid].pc.close();
+        if (peers[pid].audioEl) peers[pid].audioEl.remove();
         delete peers[pid];
-        if (pinnedPeerId === pid) pinnedPeerId = null;
+        if (pinnedTileKey && pinnedTileKey.startsWith(pid + '_')) pinnedTileKey = null;
         renderVideoGrid();
         renderPeerMixer();
         updatePeerCount();
@@ -957,10 +1406,12 @@
       const sig = snap.val();
       snap.ref.remove();
       if (!sig || !sig.from || sig.from === myPeerId) return;
-      const peer = ensurePeerConnection(sig.from, { name: 'Arkadaş' });
+      const isOfferer = myPeerId > sig.from;
+      const peer = ensurePeerConnection(sig.from, { name: 'Arkadaş' }, isOfferer);
       try {
         if (sig.type === 'offer') {
           await peer.pc.setRemoteDescription(new RTCSessionDescription(sig.data));
+          bindAnswererTransceivers(peer);
           await flushCandidates(peer);
           const answer = await peer.pc.createAnswer();
           await peer.pc.setLocalDescription(answer);
@@ -1017,38 +1468,107 @@
     roomRefs = [peersRef, signalsRef, timerRef, chatRef, musicRef];
   }
 
-  function ensurePeerConnection(pid, meta) {
+  function ensurePeerConnection(pid, meta, isOfferer) {
     if (peers[pid]) return peers[pid];
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-    const remoteStream = new MediaStream();
-    const audioTr = pc.addTransceiver('audio', { direction: 'sendrecv' });
-    const videoTr = pc.addTransceiver('video', { direction: 'sendrecv' });
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
 
-    const outAudio = getActiveOutgoingAudioTrack();
-    if (outAudio) audioTr.sender.replaceTrack(outAudio).catch(() => {});
-    const outVideo = isScreenSharing ? screenVideoTrack : (camEnabled ? localCamTrack : null);
-    if (outVideo) videoTr.sender.replaceTrack(outVideo).catch(() => {});
+    const audioEl = document.createElement('audio');
+    audioEl.autoplay = true;
+    audioEl.playsInline = true;
+    audioEl.volume = 1.0;
+    document.getElementById('remoteAudios').appendChild(audioEl);
 
     const peerObj = {
-      id: pid, pc, audioSender: audioTr.sender, videoSender: videoTr.sender, remoteStream,
-      pendingCandidates: [], name: meta.name || 'Arkadaş', camOn: !!meta.camOn,
-      micOn: !!meta.micOn, sharing: !!meta.sharing, volume: 1.0
+      id: pid,
+      pc,
+      isOfferer,
+      audioSender: null,
+      camSender: null,
+      screenSender: null,
+      audioStream: new MediaStream(),
+      camStream: new MediaStream(),
+      screenStream: new MediaStream(),
+      audioEl,
+      pendingCandidates: [],
+      name: meta.name || 'Arkadaş',
+      camOn: !!meta.camOn,
+      micOn: !!meta.micOn,
+      sharing: !!meta.sharing,
+      shareLabel: meta.shareLabel || 'Ekran',
+      volume: 1.0,
+      iceState: 'new'
     };
     peers[pid] = peerObj;
 
-    pc.onicecandidate = (e) => { if (e.candidate) sendSignal(pid, 'candidate', e.candidate.toJSON()); };
-    pc.ontrack = (e) => { remoteStream.addTrack(e.track); renderVideoGrid(); };
+    // Offerer tarafı 3 sabit kanalı (0: Ses, 1: Kamera, 2: Ekran/Tahta) sırayla açar
+    if (isOfferer) {
+      const aTr = pc.addTransceiver('audio', { direction: 'sendrecv' });
+      const cTr = pc.addTransceiver('video', { direction: 'sendrecv' });
+      const sTr = pc.addTransceiver('video', { direction: 'sendrecv' });
+      peerObj.audioSender = aTr.sender;
+      peerObj.camSender = cTr.sender;
+      peerObj.screenSender = sTr.sender;
+      attachCurrentLocalTracksToPeer(peerObj);
+    }
 
+    pc.onicecandidate = (e) => {
+      if (e.candidate) sendSignal(pid, 'candidate', e.candidate.toJSON());
+    };
+
+    pc.ontrack = (e) => {
+      if (e.track.kind === 'audio') {
+        peerObj.audioStream = new MediaStream([e.track]);
+        peerObj.audioEl.srcObject = peerObj.audioStream;
+        peerObj.audioEl.play().catch(() => {});
+      } else if (e.track.kind === 'video') {
+        const videoTrs = pc.getTransceivers().filter(t => t.receiver.track?.kind === 'video');
+        const idx = videoTrs.indexOf(e.transceiver);
+        if (idx === 1) {
+          peerObj.screenStream = new MediaStream([e.track]);
+        } else {
+          peerObj.camStream = new MediaStream([e.track]);
+        }
+        renderVideoGrid();
+      }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      peerObj.iceState = pc.iceConnectionState;
+      if (pc.iceConnectionState === 'failed' && peerObj.isOfferer) {
+        createAndSendOffer(pid, true);
+      }
+      renderVideoGrid();
+    };
+
+    if (peerObj.sharing) pinnedTileKey = pid + '_screen';
     renderVideoGrid();
     renderPeerMixer();
     return peerObj;
   }
 
-  async function createAndSendOffer(pid) {
+  function bindAnswererTransceivers(peer) {
+    const trs = peer.pc.getTransceivers();
+    const audioTr = trs.find(t => t.receiver.track?.kind === 'audio');
+    const videoTrs = trs.filter(t => t.receiver.track?.kind === 'video');
+    if (audioTr) { audioTr.direction = 'sendrecv'; peer.audioSender = audioTr.sender; }
+    if (videoTrs[0]) { videoTrs[0].direction = 'sendrecv'; peer.camSender = videoTrs[0].sender; }
+    if (videoTrs[1]) { videoTrs[1].direction = 'sendrecv'; peer.screenSender = videoTrs[1].sender; }
+    attachCurrentLocalTracksToPeer(peer);
+  }
+
+  function attachCurrentLocalTracksToPeer(peer) {
+    const outAudio = getActiveOutgoingAudioTrack();
+    if (peer.audioSender && outAudio) peer.audioSender.replaceTrack(outAudio).catch(() => {});
+    if (peer.camSender && camEnabled && localCamTrack) peer.camSender.replaceTrack(localCamTrack).catch(() => {});
+    const outShare = getActiveShareVideoTrack();
+    if (peer.screenSender && outShare) peer.screenSender.replaceTrack(outShare).catch(() => {});
+  }
+
+  async function createAndSendOffer(pid, iceRestart) {
     const peer = peers[pid];
     if (!peer) return;
     try {
-      const offer = await peer.pc.createOffer();
+      const offer = await peer.pc.createOffer({ iceRestart: !!iceRestart });
       await peer.pc.setLocalDescription(offer);
       sendSignal(pid, 'offer', { type: offer.type, sdp: offer.sdp });
     } catch (_) {}
@@ -1070,73 +1590,146 @@
     document.getElementById('peerCountText').textContent = 1 + Object.keys(peers).length;
   }
 
-  // --- KAMERA IZGARASI ---
+  // --- KAMERA + EKRAN AYRI KUTULAR IZGARASI ---
   function renderVideoGrid() {
     const grid = document.getElementById('videoGrid');
-    const items = [
-      {
-        id: 'local', name: myName + ' (Sen)', camOn: camEnabled || isScreenSharing,
-        micOn: micEnabled, sharing: isScreenSharing,
-        stream: (isScreenSharing && screenVideoTrack)
-          ? new MediaStream([screenVideoTrack])
-          : (camEnabled && localCamTrack ? new MediaStream([localCamTrack]) : null),
-        isLocal: true, volume: 0
-      },
-      ...Object.values(peers).map(p => ({
-        id: p.id, name: p.name, camOn: p.camOn, micOn: p.micOn, sharing: p.sharing,
-        stream: p.remoteStream, isLocal: false, volume: p.volume
-      }))
-    ];
+    const boardActive = shareMode === 'board';
 
+    const items = [];
+
+    // 1. Kendi Kameran (Ekran paylaşırken bile görünmeye devam eder!)
+    items.push({
+      key: 'local_cam',
+      name: myName + ' (Sen)',
+      camOn: camEnabled,
+      micOn: micEnabled,
+      isScreen: false,
+      isLocal: true,
+      stream: (camEnabled && localCamTrack) ? new MediaStream([localCamTrack]) : null,
+      statusTag: ''
+    });
+
+    // 2. Kendi PC Ekran Paylaşımın (Tahta modundayken zaten yukarıda büyük editör açık)
+    if (shareMode === 'screen' && screenVideoTrack) {
+      items.push({
+        key: 'local_screen',
+        name: myName + ' • Ekranın',
+        camOn: true,
+        micOn: micEnabled,
+        isScreen: true,
+        isLocal: true,
+        stream: new MediaStream([screenVideoTrack]),
+        statusTag: 'Canlı'
+      });
+    }
+
+    // 3. Odadaki Arkadaşların Kameraları + Paylaşımları (AYRI KUTULAR)
+    Object.values(peers).forEach(p => {
+      const connecting = (p.iceState === 'checking' || p.iceState === 'new');
+      items.push({
+        key: p.id + '_cam',
+        name: p.name,
+        camOn: p.camOn,
+        micOn: p.micOn,
+        isScreen: false,
+        isLocal: false,
+        stream: p.camStream,
+        statusTag: connecting ? 'Bağlanıyor...' : ''
+      });
+      if (p.sharing) {
+        items.push({
+          key: p.id + '_screen',
+          name: `${p.name} • ${p.shareLabel || 'Ekran'}`,
+          camOn: true,
+          micOn: p.micOn,
+          isScreen: true,
+          isLocal: false,
+          stream: p.screenStream,
+          statusTag: 'Canlı'
+        });
+      }
+    });
+
+    // Tahta açıkken alt tarafta kameraları kompakt şerit halinde göster
+    if (boardActive) {
+      grid.className = '';
+      grid.style.flex = '0 0 120px';
+      grid.style.display = 'flex';
+      grid.style.overflowX = 'auto';
+      grid.innerHTML = '';
+      items.forEach(item => {
+        const tile = buildTileEl(item);
+        tile.style.width = '165px';
+        tile.style.minHeight = '0';
+        tile.style.flexShrink = '0';
+        grid.appendChild(tile);
+      });
+      return;
+    }
+
+    grid.style.flex = '1';
+    grid.style.display = '';
+    grid.style.overflowX = '';
     grid.innerHTML = '';
-    const hasSpotlight = pinnedPeerId && items.some(i => i.id === pinnedPeerId) && items.length > 1;
+
+    const hasSpotlight = pinnedTileKey && items.some(i => i.key === pinnedTileKey) && items.length > 1;
     grid.classList.toggle('has-spotlight', hasSpotlight);
-
-    const buildTile = (item) => {
-      const tile = document.createElement('div');
-      tile.className = 'video-tile' + (!item.camOn ? ' cam-off' : '') + (item.sharing ? ' screen-tile' : '') +
-        (item.isLocal && !item.sharing && facingMode === 'user' ? ' mirror' : '') + (pinnedPeerId === item.id ? ' pinned' : '');
-
-      tile.onclick = () => { pinnedPeerId = (pinnedPeerId === item.id) ? null : item.id; renderVideoGrid(); };
-
-      const video = document.createElement('video');
-      video.autoplay = true; video.playsInline = true; video.muted = item.isLocal;
-      if (!item.isLocal) video.volume = item.volume;
-      if (item.stream) video.srcObject = item.stream;
-      video.setAttribute('data-peer-video', item.id);
-      tile.appendChild(video);
-      video.play().catch(() => {});
-
-      const avatar = document.createElement('div');
-      avatar.className = 'tile-avatar';
-      const initial = (item.name || '?').trim().charAt(0).toUpperCase();
-      avatar.innerHTML = `<div class="avatar-circle">${escapeHtml(initial)}</div><div style="font-size:13px;color:var(--muted);">${escapeHtml(item.name)}</div>`;
-      tile.appendChild(avatar);
-
-      const badge = document.createElement('div');
-      badge.className = 'tile-badge';
-      badge.innerHTML = `<span>${item.micOn ? '🎙️' : '🔇'}</span><span>${escapeHtml(item.name)}${item.sharing ? ' • Ekran' : ''}</span>`;
-      tile.appendChild(badge);
-
-      const hint = document.createElement('div');
-      hint.className = 'tile-pin-hint';
-      hint.textContent = pinnedPeerId === item.id ? '📌 Sabit' : 'Büyüt';
-      tile.appendChild(hint);
-
-      return tile;
-    };
 
     if (hasSpotlight) {
       const spotSlot = document.createElement('div');
       spotSlot.className = 'spotlight-slot';
-      spotSlot.appendChild(buildTile(items.find(i => i.id === pinnedPeerId)));
+      spotSlot.appendChild(buildTileEl(items.find(i => i.key === pinnedTileKey)));
+
       const stripSlot = document.createElement('div');
       stripSlot.className = 'strip-slot';
-      items.filter(i => i.id !== pinnedPeerId).forEach(i => stripSlot.appendChild(buildTile(i)));
-      grid.appendChild(spotSlot); grid.appendChild(stripSlot);
+      items.filter(i => i.key !== pinnedTileKey).forEach(i => stripSlot.appendChild(buildTileEl(i)));
+
+      grid.appendChild(spotSlot);
+      grid.appendChild(stripSlot);
     } else {
-      items.forEach(i => grid.appendChild(buildTile(i)));
+      items.forEach(i => grid.appendChild(buildTileEl(i)));
     }
+  }
+
+  function buildTileEl(item) {
+    const tile = document.createElement('div');
+    tile.className = 'video-tile' +
+      (!item.camOn ? ' cam-off' : '') +
+      (item.isScreen ? ' screen-tile' : '') +
+      (item.isLocal && !item.isScreen && facingMode === 'user' ? ' mirror' : '') +
+      (pinnedTileKey === item.key ? ' pinned' : '');
+
+    tile.onclick = () => {
+      if (shareMode === 'board') return;
+      pinnedTileKey = (pinnedTileKey === item.key) ? null : item.key;
+      renderVideoGrid();
+    };
+
+    const video = document.createElement('video');
+    video.autoplay = true;
+    video.playsInline = true;
+    video.muted = true; // Ses ayrı <audio> kanalından kesintisiz akar
+    if (item.stream) video.srcObject = item.stream;
+    tile.appendChild(video);
+    video.play().catch(() => {});
+
+    const avatar = document.createElement('div');
+    avatar.className = 'tile-avatar';
+    const initial = (item.name || '?').trim().charAt(0).toUpperCase();
+    avatar.innerHTML = `<div class="avatar-circle">${escapeHtml(initial)}</div><div style="font-size:12px;color:var(--muted);">${escapeHtml(item.name)}</div>`;
+    tile.appendChild(avatar);
+
+    const badge = document.createElement('div');
+    badge.className = 'tile-badge';
+    badge.innerHTML = `<span>${item.isScreen ? '🖥️' : (item.micOn ? '🎙️' : '🔇')}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.name)}</span>`;
+    tile.appendChild(badge);
+
+    const hint = document.createElement('div');
+    hint.className = 'tile-pin-hint';
+    hint.textContent = item.statusTag || (pinnedTileKey === item.key ? '📌 Sabit' : 'Büyüt');
+    tile.appendChild(hint);
+
+    return tile;
   }
 
   function renderPeerMixer() {
@@ -1156,15 +1749,14 @@
       slider.oninput = () => {
         p.volume = Number(slider.value);
         row.querySelector('em').textContent = Math.round(p.volume * 100) + '%';
-        const vid = document.querySelector(`video[data-peer-video="${p.id}"]`);
-        if (vid) vid.volume = p.volume;
+        if (p.audioEl) p.audioEl.volume = p.volume;
       };
       row.appendChild(slider);
       container.appendChild(row);
     });
   }
 
-  // --- ALT BUTONLAR ---
+  // --- ALT KONTROL BUTONLARI ---
   function updateControlButtons() {
     const mBtn = document.getElementById('micBtn');
     mBtn.className = 'ctrl-btn ' + (micEnabled ? 'active' : 'off');
@@ -1175,8 +1767,8 @@
     cBtn.innerHTML = `<span>${camEnabled ? '📷' : '🚫'}</span><span class="ctrl-lbl">Kamera</span>`;
 
     const sBtn = document.getElementById('screenBtn');
-    sBtn.className = 'ctrl-btn ' + (isScreenSharing ? 'active' : '');
-    sBtn.innerHTML = `<span>🖥️</span><span class="ctrl-lbl">${isScreenSharing ? 'Paylaşımı Durdur' : 'Ekran Paylaş'}</span>`;
+    sBtn.className = 'ctrl-btn ' + (shareMode !== 'none' ? 'green-on' : '');
+    sBtn.innerHTML = `<span>${shareMode === 'board' ? '📝' : '🖥️'}</span><span class="ctrl-lbl">${shareMode !== 'none' ? 'Paylaşımı Durdur' : 'Ekran / Tahta'}</span>`;
   }
 
   document.getElementById('micBtn').addEventListener('click', async () => {
@@ -1192,7 +1784,7 @@
     if (camEnabled) await startCamera();
     renderVideoGrid();
   });
-  document.getElementById('screenBtn').addEventListener('click', toggleScreenShare);
+  document.getElementById('screenBtn').addEventListener('click', openSharePicker);
   document.getElementById('copyRoomBtn').addEventListener('click', () => {
     if (!currentRoom) return;
     navigator.clipboard?.writeText(currentRoom).catch(() => {});
@@ -1204,24 +1796,23 @@
   function leaveRoom() {
     clearInterval(timerInterval);
     clearInterval(spotifyPollTimer);
+    stopAllSharing();
     if (currentRoom) {
       db.ref(`rooms/${currentRoom}/peers/${myPeerId}`).remove();
       db.ref(`rooms/${currentRoom}/signals/${myPeerId}`).remove();
     }
     roomRefs.forEach(r => r.off());
     roomRefs = [];
-    Object.values(peers).forEach(p => p.pc.close());
+    Object.values(peers).forEach(p => { p.pc.close(); if (p.audioEl) p.audioEl.remove(); });
     for (const k in peers) delete peers[k];
     if (localAudioTrack) { localAudioTrack.stop(); localAudioTrack = null; }
     if (localCamTrack) { localCamTrack.stop(); localCamTrack = null; }
-    if (screenVideoTrack) { screenVideoTrack.stop(); screenVideoTrack = null; }
-    if (screenAudioTrack) { screenAudioTrack.stop(); screenAudioTrack = null; }
-    isScreenSharing = false; currentRoom = null; pinnedPeerId = null;
+    currentRoom = null; pinnedTileKey = null;
     document.getElementById('roomView').style.display = 'none';
     document.getElementById('lobbyView').style.display = 'flex';
   }
 
-  // --- YAN PANEL & SEKMELER ---
+  // --- YAN PANEL ---
   function togglePanel(forceOpen, tabId) {
     panelOpen = (typeof forceOpen === 'boolean') ? forceOpen : !panelOpen;
     document.getElementById('sidePanel').classList.toggle('hidden', !panelOpen);
@@ -1230,7 +1821,6 @@
     if (panelOpen && activeTab === 'chatTab') { unreadChats = 0; updateChatBadge(); }
     if (panelOpen && activeTab === 'musicTab') onMusicTabOpened();
   }
-
   function switchTab(tabId) {
     activeTab = tabId;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
@@ -1239,27 +1829,20 @@
     if (tabId === 'reportTab') renderReport();
     if (tabId === 'musicTab') onMusicTabOpened();
   }
-
   function onMusicTabOpened() {
     updateSpotifyButtons();
     pollSpotifyOnce();
-    if ((spotifyToken || spotifyRefresh) && !cachedPlaylists) {
-      loadMyPlaylists();
-    }
+    if ((spotifyToken || spotifyRefresh) && !cachedPlaylists) loadMyPlaylists();
     loadSpotifyDevices();
   }
-
   function updateChatBadge() {
     const b = document.getElementById('chatBadge');
     b.textContent = unreadChats > 9 ? '9+' : String(unreadChats);
     b.style.display = unreadChats > 0 ? 'flex' : 'none';
   }
-
   document.getElementById('panelToggleBtn').addEventListener('click', () => togglePanel());
   document.getElementById('miniTimerPill').addEventListener('click', () => togglePanel(true, 'timerTab'));
   document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-
-  // Mini Spotify Alt Sekmeleri
   document.querySelectorAll('.music-subtabs button').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.msub;
@@ -1318,9 +1901,7 @@
     }
   }
   function updateTimerUI() {
-    const t = getActiveTimerObj();
-    const str = formatMMSS(getRemainingSec(t));
-    const isBreak = t.phase === 'break';
+    const t = getActiveTimerObj(), str = formatMMSS(getRemainingSec(t)), isBreak = t.phase === 'break';
     document.getElementById('timerMainClock').textContent = str;
     document.getElementById('miniTimerClock').textContent = str;
     document.getElementById('miniTimerTag').textContent = timerMode === 'shared' ? 'Ortak' : 'Bireysel';
@@ -1345,9 +1926,8 @@
   });
   document.getElementById('timerStartPauseBtn').addEventListener('click', () => {
     const t = getActiveTimerObj();
-    if (t.status === 'running') {
-      saveTimerState({ status: 'paused', remainingSec: getRemainingSec(t), endTime: 0 });
-    } else {
+    if (t.status === 'running') saveTimerState({ status: 'paused', remainingSec: getRemainingSec(t), endTime: 0 });
+    else {
       const rem = t.remainingSec > 0 ? t.remainingSec : (t.phase === 'study' ? t.studyMin : t.breakMin) * 60;
       saveTimerState({ status: 'running', remainingSec: rem, endTime: Date.now() + rem * 1000 });
     }
@@ -1357,8 +1937,7 @@
     saveTimerState({ status: 'idle', remainingSec: (t.phase === 'study' ? t.studyMin : t.breakMin) * 60, endTime: 0 });
   });
   document.getElementById('timerSwitchPhaseBtn').addEventListener('click', () => {
-    const t = getActiveTimerObj();
-    const nextPhase = t.phase === 'study' ? 'break' : 'study';
+    const t = getActiveTimerObj(), nextPhase = t.phase === 'study' ? 'break' : 'study';
     saveTimerState({ status: 'paused', phase: nextPhase, remainingSec: (nextPhase === 'study' ? t.studyMin : t.breakMin) * 60, endTime: 0 });
   });
   document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -1386,9 +1965,7 @@
   });
 
   // --- RAPOR ---
-  function getLogs() {
-    try { return JSON.parse(localStorage.getItem('ms_study_logs') || '[]'); } catch (_) { return []; }
-  }
+  function getLogs() { try { return JSON.parse(localStorage.getItem('ms_study_logs') || '[]'); } catch (_) { return []; } }
   function addStudyLog(minutes, modeLabel) {
     const logs = getLogs(), now = new Date();
     logs.unshift({ id: Date.now(), dateKey: now.toISOString().slice(0, 10), timeStr: now.toTimeString().slice(0, 5), minutes, mode: modeLabel });
@@ -1405,8 +1982,7 @@
       const d = new Date(); d.setDate(d.getDate() - i);
       const k = d.toISOString().slice(0, 10);
       const sum = logs.filter(l => l.dateKey === k).reduce((a, b) => a + b.minutes, 0);
-      weekMin += sum;
-      days.push({ label: dayNames[d.getDay()], sum, isToday: i === 0 });
+      weekMin += sum; days.push({ label: dayNames[d.getDay()], sum, isToday: i === 0 });
     }
     document.getElementById('statTodayTime').textContent = formatDurationTr(todayMin);
     document.getElementById('statTodayBlocks').textContent = String(todayLogs.length);
@@ -1442,7 +2018,20 @@
     list.appendChild(div); list.scrollTop = list.scrollHeight;
   }
 
-  // --- SPOTIFY AUTH + DAHİLİ OYNATICI + MİNİ SPOTIFY ---
+  // --- SPOTIFY (PKCE + OTOMATİK YENİLEME + CİHAZ TRANSFERİ + GÖMÜLÜ YEDEK) ---
+  function openSpotifyEmbed(type, id) {
+    const box = document.getElementById('spEmbedBox');
+    const wrap = document.getElementById('spEmbedFrameWrap');
+    const height = (type === 'track') ? 152 : 352;
+    wrap.innerHTML = `<iframe src="https://open.spotify.com/embed/${type}/${encodeURIComponent(id)}?utm_source=generator&theme=0" height="${height}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    box.classList.add('active');
+    showToast('Gömülü oynatıcı açıldı');
+  }
+  document.getElementById('closeEmbedBtn').addEventListener('click', () => {
+    document.getElementById('spEmbedBox').classList.remove('active');
+    document.getElementById('spEmbedFrameWrap').innerHTML = '';
+  });
+
   async function startSpotifyLogin() {
     if (currentRoom) {
       localStorage.setItem('ms_rejoin_state', JSON.stringify({ room: currentRoom, cam: camEnabled, mic: micEnabled, ts: Date.now() }));
@@ -1520,13 +2109,11 @@
       initSpotifyWebPlayer();
       if (currentRoom) { startSpotifyPolling(); loadMyPlaylists(); loadSpotifyDevices(); }
     }
-    if (notify && spotifyToken) showToast('Spotify hesabın görüşme kesilmeden bağlandı!');
+    if (notify && spotifyToken) showToast('Spotify görüşme kesilmeden bağlandı!');
   }
 
   window.addEventListener('message', (e) => {
-    if (e.origin === window.location.origin && e.data && e.data.type === 'SPOTIFY_AUTH_OK') {
-      syncSpotifyStateFromStorage(true);
-    }
+    if (e.origin === window.location.origin && e.data && e.data.type === 'SPOTIFY_AUTH_OK') syncSpotifyStateFromStorage(true);
   });
   window.addEventListener('storage', (e) => {
     if (e.key === 'ms_sp_token' && e.newValue) syncSpotifyStateFromStorage(true);
@@ -1534,8 +2121,7 @@
 
   async function handleSpotifyCallback() {
     const urlParams = new URLSearchParams(window.location.search);
-    const err = urlParams.get('error');
-    const code = urlParams.get('code');
+    const err = urlParams.get('error'), code = urlParams.get('code');
     if (err) {
       window.history.replaceState({}, document.title, REDIRECT_URI);
       showToast('Spotify girişi iptal edildi: ' + err);
@@ -1601,45 +2187,34 @@
     try {
       webPlayer = new Spotify.Player({
         name: 'MuzikSohbet Tarayıcı',
-        getOAuthToken: async (cb) => {
-          const tok = await getValidSpotifyToken();
-          if (tok) cb(tok);
-        },
+        getOAuthToken: async (cb) => { const tok = await getValidSpotifyToken(); if (tok) cb(tok); },
         volume: 0.85
       });
-
       webPlayer.addListener('ready', ({ device_id }) => {
         webPlayerDeviceId = device_id;
         const stEl = document.getElementById('webPlayerStatusText');
         if (stEl) stEl.textContent = '✅ Dahili tarayıcı oynatıcısı hazır (Doğrudan buradan çalabilir)';
         loadSpotifyDevices();
       });
-
       webPlayer.addListener('not_ready', () => { webPlayerDeviceId = null; });
       webPlayer.addListener('initialization_error', () => {
         const stEl = document.getElementById('webPlayerStatusText');
-        if (stEl) stEl.textContent = 'ℹ️ Bu tarayıcıda ses, cihazındaki Spotify uygulaması üzerinden çalınır.';
+        if (stEl) stEl.textContent = 'ℹ️ Mobil tarayıcıda müzik cihazındaki Spotify uygulaması veya 🎧 Gömülü Oynatıcı üzerinden çalar.';
       });
       webPlayer.addListener('account_error', () => {
         const stEl = document.getElementById('webPlayerStatusText');
-        if (stEl) stEl.textContent = 'ℹ️ Dahili tarayıcı oynatıcısı için Spotify Premium gerekir.';
+        if (stEl) stEl.textContent = 'ℹ️ Doğrudan kontrol için Premium gerekir; ücretsiz hesapta 🎧 Gömülü Oynatıcıyı kullanabilirsin.';
       });
-
       webPlayer.addListener('player_state_changed', (state) => {
         if (!state || !state.track_window || !state.track_window.current_track) return;
         const tr = state.track_window.current_track;
         currentTrack = {
-          uri: tr.uri,
-          name: tr.name,
-          artist: (tr.artists || []).map(a => a.name).join(', '),
-          isPlaying: !state.paused,
-          positionMs: state.position || 0,
-          art: tr.album?.images?.[0]?.url || '',
-          deviceName: 'MuzikSohbet Tarayıcı'
+          uri: tr.uri, name: tr.name, artist: (tr.artists || []).map(a => a.name).join(', '),
+          isPlaying: !state.paused, positionMs: state.position || 0,
+          art: tr.album?.images?.[0]?.url || '', deviceName: 'MuzikSohbet Tarayıcı'
         };
         renderNowPlaying();
       });
-
       webPlayer.connect();
     } catch (_) {}
   }
@@ -1658,7 +2233,7 @@
 
     if (connected && !currentTrack.uri) {
       document.getElementById('trackNameText').textContent = 'Spotify Bağlı ✓ (Hazır)';
-      document.getElementById('trackArtistText').textContent = 'Aşağıdan listeni seç veya şarkı ara';
+      document.getElementById('trackArtistText').textContent = 'Listenden şarkı seç (▶) veya gömülü aç (🎧)';
     } else if (!connected) {
       document.getElementById('trackNameText').textContent = 'Spotify Bağlı Değil';
       document.getElementById('trackArtistText').textContent = 'Listelerini görmek ve çalmak için bağlan';
@@ -1676,9 +2251,7 @@
     document.getElementById('trackNameText').textContent = currentTrack.name;
     document.getElementById('trackArtistText').textContent = currentTrack.artist + (currentTrack.deviceName ? ' • ' + currentTrack.deviceName : '');
     document.getElementById('spPlayBtn').textContent = currentTrack.isPlaying ? '⏸' : '▶';
-    if (currentTrack.art) {
-      document.getElementById('trackArtBox').innerHTML = `<img src="${currentTrack.art}" class="track-art" />`;
-    }
+    if (currentTrack.art) document.getElementById('trackArtBox').innerHTML = `<img src="${currentTrack.art}" class="track-art" />`;
   }
 
   async function spotifyApiGet(url) {
@@ -1693,7 +2266,6 @@
     return res;
   }
 
-  // --- ÇALMA LİSTELERİ VE BEĞENİLEN ŞARKILAR ---
   async function loadMyPlaylists() {
     const container = document.getElementById('spPlaylistsContainer');
     document.getElementById('playlistViewHeader').style.display = 'none';
@@ -1708,10 +2280,7 @@
         container.innerHTML = `<div class="sp-warn-box">Çalma listelerini okumak için yeni izin gerekiyor.<button onclick="startSpotifyLogin()" type="button">Spotify'ı Yeniden Bağla</button></div>`;
         return;
       }
-      if (!res.ok) {
-        container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Listeler alınamadı; yenilemeyi dene.</div>';
-        return;
-      }
+      if (!res.ok) { container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Listeler alınamadı; 🔄 ile yenile.</div>'; return; }
       const data = await res.json();
       cachedPlaylists = (data.items || []).filter(Boolean);
       renderPlaylistsList();
@@ -1725,36 +2294,36 @@
     document.getElementById('playlistViewHeader').style.display = 'none';
     container.innerHTML = '';
 
-    // 1. Beğenilen Şarkılar
-    const likedBtn = document.createElement('button');
-    likedBtn.className = 'sp-item';
-    likedBtn.type = 'button';
-    likedBtn.innerHTML = `
-      <div class="sp-thumb" style="background:linear-gradient(135deg,#4f46e5,#1db954);">❤️</div>
-      <div class="sp-meta">
-        <div class="sp-title">Beğenilen Şarkılar</div>
-        <div class="sp-sub">Kayıtlı favori parçaların</div>
-      </div>
-      <div class="sp-right">Aç ›</div>`;
-    likedBtn.onclick = openLikedTracks;
-    container.appendChild(likedBtn);
+    const likedRow = document.createElement('div');
+    likedRow.className = 'sp-item';
+    likedRow.innerHTML = `
+      <button class="sp-item-main" type="button">
+        <div class="sp-thumb" style="background:linear-gradient(135deg,#4f46e5,#1db954);">❤️</div>
+        <div class="sp-meta">
+          <div class="sp-title">Beğenilen Şarkılar</div>
+          <div class="sp-sub">Kayıtlı favori parçaların</div>
+        </div>
+      </button>`;
+    likedRow.querySelector('.sp-item-main').onclick = openLikedTracks;
+    container.appendChild(likedRow);
 
-    // 2. Kullanıcının Çalma Listeleri
     (cachedPlaylists || []).forEach(pl => {
-      const btn = document.createElement('button');
-      btn.className = 'sp-item';
-      btn.type = 'button';
+      const row = document.createElement('div');
+      row.className = 'sp-item';
       const imgUrl = pl.images?.[0]?.url || '';
       const thumbHtml = imgUrl ? `<img src="${imgUrl}" class="sp-thumb" />` : `<div class="sp-thumb">🎵</div>`;
-      btn.innerHTML = `
-        ${thumbHtml}
-        <div class="sp-meta">
-          <div class="sp-title">${escapeHtml(pl.name || 'İsimsiz Liste')}</div>
-          <div class="sp-sub">${pl.tracks?.total || 0} şarkı • ${escapeHtml(pl.owner?.display_name || '')}</div>
-        </div>
-        <div class="sp-right">Aç ›</div>`;
-      btn.onclick = () => openPlaylistTracks(pl.id, pl.name, pl.uri);
-      container.appendChild(btn);
+      row.innerHTML = `
+        <button class="sp-item-main" type="button">
+          ${thumbHtml}
+          <div class="sp-meta">
+            <div class="sp-title">${escapeHtml(pl.name || 'İsimsiz Liste')}</div>
+            <div class="sp-sub">${pl.tracks?.total || 0} şarkı</div>
+          </div>
+        </button>
+        <button class="sp-mini-btn" title="Gömülü Oynatıcıda Aç" type="button">🎧</button>`;
+      row.querySelector('.sp-item-main').onclick = () => openPlaylistTracks(pl.id, pl.name, pl.uri);
+      row.querySelector('.sp-mini-btn').onclick = () => openSpotifyEmbed('playlist', pl.id);
+      container.appendChild(row);
     });
   }
 
@@ -1763,73 +2332,65 @@
     document.getElementById('playlistViewHeader').style.display = 'flex';
     document.getElementById('spOpenedListTitle').textContent = '❤️ Beğenilen Şarkılar';
     container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Şarkılar yükleniyor...</div>';
-
     try {
       const res = await spotifyApiGet('https://api.spotify.com/v1/me/tracks?limit=50');
       if (!res || !res.ok) {
-        container.innerHTML = `<div class="sp-warn-box">Beğenilen şarkılar alınamadı. Yeni izinle yeniden bağlanmayı dene.<button onclick="startSpotifyLogin()" type="button">Yeniden Bağla</button></div>`;
+        container.innerHTML = `<div class="sp-warn-box">Beğenilen şarkılar alınamadı.<button onclick="startSpotifyLogin()" type="button">Yeniden Bağla</button></div>`;
         return;
       }
       const data = await res.json();
-      const tracks = (data.items || []).map(i => i.track).filter(t => t && t.uri && !t.is_local);
-      renderTrackRows(container, tracks, null);
-    } catch (_) {
-      container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Yüklenemedi.</div>';
-    }
+      renderTrackRows(container, (data.items || []).map(i => i.track).filter(t => t && t.uri && !t.is_local), null);
+    } catch (_) { container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Yüklenemedi.</div>'; }
   }
 
   async function openPlaylistTracks(playlistId, playlistName, playlistUri) {
     const container = document.getElementById('spPlaylistsContainer');
     document.getElementById('playlistViewHeader').style.display = 'flex';
     document.getElementById('spOpenedListTitle').textContent = playlistName || 'Çalma Listesi';
-    container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Liste şarkıları yükleniyor...</div>';
-
+    container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Şarkılar yükleniyor...</div>';
     try {
       const res = await spotifyApiGet(`https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/tracks?limit=50`);
-      if (!res || !res.ok) {
-        container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Liste içeriği alınamadı.</div>';
-        return;
-      }
+      if (!res || !res.ok) { container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Liste içeriği alınamadı.</div>'; return; }
       const data = await res.json();
-      const tracks = (data.items || []).map(i => i.track).filter(t => t && t.uri && !t.is_local);
-      renderTrackRows(container, tracks, playlistUri);
-    } catch (_) {
-      container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Yüklenemedi.</div>';
-    }
+      renderTrackRows(container, (data.items || []).map(i => i.track).filter(t => t && t.uri && !t.is_local), playlistUri);
+    } catch (_) { container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Yüklenemedi.</div>'; }
   }
 
   function renderTrackRows(container, tracks, contextUri) {
     container.innerHTML = '';
     if (!tracks.length) {
-      container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Bu listede çalınabilir şarkı bulunamadı.</div>';
+      container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Çalınabilir şarkı bulunamadı.</div>';
       return;
     }
     const allUris = tracks.map(t => t.uri);
     tracks.forEach((tr, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'sp-item' + (currentTrack.uri === tr.uri ? ' playing' : '');
-      btn.type = 'button';
+      const row = document.createElement('div');
+      row.className = 'sp-item' + (currentTrack.uri === tr.uri ? ' playing' : '');
       const art = tr.album?.images?.[tr.album.images.length - 1]?.url || tr.album?.images?.[0]?.url || '';
       const artists = (tr.artists || []).map(a => a.name).join(', ');
-      btn.innerHTML = `
-        ${art ? `<img src="${art}" class="sp-thumb" />` : `<div class="sp-thumb">🎵</div>`}
-        <div class="sp-meta">
-          <div class="sp-title">${escapeHtml(tr.name)}</div>
-          <div class="sp-sub">${escapeHtml(artists)} • ${formatMs(tr.duration_ms)}</div>
-        </div>
-        <div class="sp-right">▶</div>`;
-      btn.onclick = () => {
+      row.innerHTML = `
+        <button class="sp-item-main" type="button">
+          ${art ? `<img src="${art}" class="sp-thumb" />` : `<div class="sp-thumb">🎵</div>`}
+          <div class="sp-meta">
+            <div class="sp-title">${escapeHtml(tr.name)}</div>
+            <div class="sp-sub">${escapeHtml(artists)} • ${formatMs(tr.duration_ms)}</div>
+          </div>
+        </button>
+        <button class="sp-mini-btn green" title="Spotify'da Çal" type="button">▶</button>
+        <button class="sp-mini-btn" title="Gömülü Oynatıcıda Aç" type="button">🎧</button>`;
+
+      const playAction = () => {
         if (webPlayer && webPlayer.activateElement) { try { webPlayer.activateElement(); } catch (_) {} }
-        const payload = contextUri
-          ? { context_uri: contextUri, offset: { uri: tr.uri } }
-          : { uris: allUris, offset: { position: idx } };
-        spotifyCmd('PUT', 'play', payload, tr.name);
+        const payload = contextUri ? { context_uri: contextUri, offset: { uri: tr.uri } } : { uris: allUris, offset: { position: idx } };
+        spotifyCmd('PUT', 'play', payload, tr.name, tr.id);
       };
-      container.appendChild(btn);
+      row.querySelector('.sp-item-main').onclick = playAction;
+      row.querySelector('.sp-mini-btn.green').onclick = playAction;
+      row.querySelectorAll('.sp-mini-btn')[1].onclick = () => openSpotifyEmbed('track', tr.id);
+      container.appendChild(row);
     });
   }
 
-  // --- ŞARKI ARAMA ---
   document.getElementById('spSearchForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const q = document.getElementById('spSearchInput').value.trim();
@@ -1843,19 +2404,12 @@
     container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Aranıyor...</div>';
     try {
       const res = await spotifyApiGet(`https://api.spotify.com/v1/search?q=${encodeURIComponent(q)}&type=track&limit=20`);
-      if (!res || !res.ok) {
-        container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Arama başarısız oldu.</div>';
-        return;
-      }
+      if (!res || !res.ok) { container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Arama başarısız oldu.</div>'; return; }
       const data = await res.json();
-      const tracks = (data.tracks?.items || []).filter(t => t && t.uri);
-      renderTrackRows(container, tracks, null);
-    } catch (_) {
-      container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Arama sırasında hata oluştu.</div>';
-    }
+      renderTrackRows(container, (data.tracks?.items || []).filter(t => t && t.uri), null);
+    } catch (_) { container.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:10px;">Hata oluştu.</div>'; }
   });
 
-  // --- CİHAZ LİSTESİ ---
   async function loadSpotifyDevices() {
     const sel = document.getElementById('spotifyDeviceSelect');
     const res = await spotifyApiGet('https://api.spotify.com/v1/me/player/devices');
@@ -1872,17 +2426,9 @@
       sel.appendChild(opt);
     });
   }
+  document.getElementById('spotifyDeviceSelect').addEventListener('change', (e) => { selectedDeviceId = e.target.value; });
+  document.getElementById('refreshDevicesBtn').addEventListener('click', () => { loadSpotifyDevices(); showToast('Cihazlar yenilendi'); });
 
-  document.getElementById('spotifyDeviceSelect').addEventListener('change', (e) => {
-    selectedDeviceId = e.target.value;
-    if (selectedDeviceId) showToast('Oynatma cihazı seçildi');
-  });
-  document.getElementById('refreshDevicesBtn').addEventListener('click', () => {
-    loadSpotifyDevices();
-    showToast('Cihaz listesi yenilendi');
-  });
-
-  // --- ÇALAN ŞARKI TAKİBİ ---
   async function pollSpotifyOnce() {
     const token = await getValidSpotifyToken();
     if (!token) { updateSpotifyButtons(); return; }
@@ -1899,7 +2445,7 @@
         document.getElementById('spPlayBtn').textContent = '▶';
         if (!currentTrack.uri) {
           document.getElementById('trackNameText').textContent = 'Spotify Bağlı ✓ (Hazır)';
-          document.getElementById('trackArtistText').textContent = 'Listenden bir şarkı seç veya ara';
+          document.getElementById('trackArtistText').textContent = 'Listenden şarkı seç (▶) veya gömülü aç (🎧)';
         }
         return;
       }
@@ -1908,26 +2454,17 @@
       if (!d || !d.item) return;
 
       currentTrack = {
-        uri: d.item.uri,
-        name: d.item.name,
-        artist: (d.item.artists || []).map(a => a.name).join(', '),
-        isPlaying: !!d.is_playing,
-        positionMs: d.progress_ms || 0,
-        art: d.item.album?.images?.[0]?.url || '',
-        deviceName: d.device?.name || ''
+        uri: d.item.uri, name: d.item.name, artist: (d.item.artists || []).map(a => a.name).join(', '),
+        isPlaying: !!d.is_playing, positionMs: d.progress_ms || 0,
+        art: d.item.album?.images?.[0]?.url || '', deviceName: d.device?.name || ''
       };
       renderNowPlaying();
 
       if (togetherMusic && currentRoom && currentTrack.uri) {
         db.ref(`rooms/${currentRoom}/musicSync`).set({
-          syncEnabled: true,
-          trackUri: currentTrack.uri,
-          trackName: currentTrack.name,
-          artistName: currentTrack.artist,
-          isPlaying: currentTrack.isPlaying,
-          positionMs: currentTrack.positionMs,
-          updatedBy: myPeerId,
-          updatedAt: Date.now()
+          syncEnabled: true, trackUri: currentTrack.uri, trackName: currentTrack.name,
+          artistName: currentTrack.artist, isPlaying: currentTrack.isPlaying,
+          positionMs: currentTrack.positionMs, updatedBy: myPeerId, updatedAt: Date.now()
         });
       }
     } catch (_) {}
@@ -1939,7 +2476,7 @@
     spotifyPollTimer = setInterval(pollSpotifyOnce, 4000);
   }
 
-  async function spotifyCmd(method, path, bodyObj, startedTrackName) {
+  async function spotifyCmd(method, path, bodyObj, startedTrackName, fallbackTrackId) {
     const token = await getValidSpotifyToken();
     if (!token) { showToast('Önce Spotify hesabını bağla'); return; }
     if (webPlayer && webPlayer.activateElement) { try { webPlayer.activateElement(); } catch (_) {} }
@@ -1952,9 +2489,8 @@
 
     try {
       const targetDev = selectedDeviceId || (path === 'play' && webPlayerDeviceId ? webPlayerDeviceId : '');
-      let baseUrl = 'https://api.spotify.com/v1/me/player/' + path;
+      const baseUrl = 'https://api.spotify.com/v1/me/player/' + path;
       let url = targetDev ? `${baseUrl}?device_id=${encodeURIComponent(targetDev)}` : baseUrl;
-
       let res = await sendReq(url, token);
 
       if (res.status === 401) {
@@ -1966,33 +2502,42 @@
       if (res.status === 404) {
         const devRes = await spotifyApiGet('https://api.spotify.com/v1/me/player/devices');
         if (devRes && devRes.ok) {
-          const devData = await devRes.json();
-          const devs = devData.devices || [];
+          const devs = (await devRes.json()).devices || [];
           const picked = devs.find(d => d.is_active) || devs.find(d => d.id === webPlayerDeviceId) || devs[0];
           if (picked && picked.id) {
+            await fetch('https://api.spotify.com/v1/me/player', {
+              method: 'PUT',
+              headers: { Authorization: 'Bearer ' + spotifyToken, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ device_ids: [picked.id], play: false })
+            }).catch(() => {});
             res = await sendReq(`${baseUrl}?device_id=${encodeURIComponent(picked.id)}`, spotifyToken);
           }
         }
         if (res.status === 404) {
-          showToast('Aktif cihaz yok! Önce sağ üstten "Spotify ↗" ile uygulamayı 1 saniye aç.');
+          if (fallbackTrackId) {
+            openSpotifyEmbed('track', fallbackTrackId);
+            showToast('Aktif Spotify uygulaması kapalıydı; gömülü oynatıcıda açıldı!');
+          } else {
+            showToast('Aktif Spotify cihazı kapalı; sağ üstten Spotify ↗ ile uyandır veya 🎧 butonunu kullan.');
+          }
           return;
         }
       }
 
       if (res.status === 403) {
-        showToast('Şarkı başlatma ve uzaktan kontrol için Spotify Premium hesap gerekir.');
+        if (fallbackTrackId) {
+          openSpotifyEmbed('track', fallbackTrackId);
+          showToast('Doğrudan kontrol için Premium gerekir; gömülü oynatıcıda açıldı.');
+        } else {
+          showToast('Uzaktan kontrol için Spotify Premium gerekir (gömülü 🎧 butonunu kullanabilirsin).');
+        }
         return;
       }
 
       if (res.ok || res.status === 204) {
         if (startedTrackName) showToast('▶ Çalınıyor: ' + startedTrackName, 2200);
-        if (path === 'play') {
-          currentTrack.isPlaying = true;
-          document.getElementById('spPlayBtn').textContent = '⏸';
-        } else if (path === 'pause') {
-          currentTrack.isPlaying = false;
-          document.getElementById('spPlayBtn').textContent = '▶';
-        }
+        if (path === 'play') { currentTrack.isPlaying = true; document.getElementById('spPlayBtn').textContent = '⏸'; }
+        else if (path === 'pause') { currentTrack.isPlaying = false; document.getElementById('spPlayBtn').textContent = '▶'; }
         setTimeout(pollSpotifyOnce, 750);
       }
     } catch (_) {
